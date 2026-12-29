@@ -7,7 +7,7 @@
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0284c7">
   <link rel="icon" href="icon-512.png" type="image/png">
-  <style>
+    <style>
     html, body {
       margin: 0 !important;
       padding: 0 !important;
@@ -16,8 +16,9 @@
       font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       color: #f8fafc;
       background-color: #0f172a;
+      /* Lapisan luar sangat tipis (15%) agar warna asli foto kantor desa cerah */
       background-image: 
-        linear-gradient(rgba(10, 18, 28, 0.25), rgba(10, 18, 28, 0.35)),
+        linear-gradient(rgba(10, 18, 28, 0.15), rgba(10, 18, 28, 0.25)),
         url('bg-desa.jpg') !important;
       background-size: cover !important;
       background-position: center !important;
@@ -25,7 +26,7 @@
       background-attachment: fixed !important;
     }
 
-    /* Membuat kotak utama aplikasi membentang FULL LAYAR (100%) */
+    /* Full layar dengan tingkat transparansi 0.66 agar foto kantor desa makin terlihat jelas */
     #app > div {
       max-width: 100% !important;
       min-height: 100vh !important;
@@ -34,27 +35,28 @@
       border: none !important;
       box-sizing: border-box !important;
       padding: 20px 5% !important;
-      background: rgba(15, 23, 42, 0.78) !important;
-      backdrop-filter: blur(5px);
-      -webkit-backdrop-filter: blur(5px);
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+      background: rgba(15, 23, 42, 0.66) !important;
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
     }
 
-    /* Kotak-kotak kecil di dalam halaman tetap kontras dan tajam terbaca */
+    /* Kotak-kotak kecil di dalam halaman tetap sedikit gelap (0.78) agar teks tajam */
     #app > div div[style*="background:#0f172a"] {
-      background: rgba(15, 23, 42, 0.85) !important;
-    }
-        /* Memperbesar logo Kabupaten Madiun dan Desa Sukorejo di header */
-    #app img[src*="logo-"] {
-      width: 90px !important;
-      height: 90px !important;
+      background: rgba(15, 23, 42, 0.78) !important;
     }
 
-    /* Penyesuaian otomatis di layar HP kecil agar judul tetap muat */
+    /* Logo Kabupaten Madiun & Desa Sukorejo diperbesar menjadi 110px */
+    #app img[src*="logo-"] {
+      width: 110px !important;
+      height: 110px !important;
+    }
+
+    /* Ukuran logo di HP menjadi 80px agar judul di tengah tetap proporsional */
     @media (max-width: 600px) {
       #app img[src*="logo-"] {
-        width: 72px !important;
-        height: 72px !important;
+        width: 80px !important;
+        height: 80px !important;
       }
     }
   </style>
