@@ -494,461 +494,181 @@
   </div>
 </div>
 
-<script>
-  const PROJECT_ID = "ibzspieotmfsazuxidhw";
-  const BASE_URL = "https://" + PROJECT_ID + ".supabase.co";
-  const API_KEY = "sb_publishable_qetnHINdM_ygJ_s0KJWrZw_EgJX_ZBU";
-  const EMAIL_PIMPINAN = ["adminpelayanan@desa.sukorejo.id", "kades@desa.sukorejo.id"];
+  <script>
+    var PROJECT_ID = "ibzspieotmfsazuxidhw";
+    var BASE_URL = "https://" + PROJECT_ID + ".supabase.co";
+    var API_KEY = "sb_publishable_qetnHINdM_ygJ_s0KJWrZw_EgJX_ZBU";
+    var EMAIL_PIMPINAN = ["adminpelayanan@desa.sukorejo.id", "kades@desa.sukorejo.id"];
+    var tokenDesa = localStorage.getItem("tokenDesaSukorejo") || "";
+    var emailAktif = localStorage.getItem("emailDesaSukorejo") || "";
+    var listSurat = [];
+    var listKinerja = [];
 
-  let tokenDesa = localStorage.getItem("tokenDesaSukorejo") || "";
-  let emailAktif = localStorage.getItem("emailDesaSukorejo") || "";
-  let listSurat = [];
-  let listKinerja = [];
-
-  function pilihTab(nama) {
-    const daftarTab = ["profil", "info", "ajukan", "status", "admin"];
-    daftarTab.forEach(function(t) {
-      document.getElementById("view-" + t).style.display = (t === nama) ? "block" : "none";
-      document.getElementById("btn-tab-" + t).classList.toggle("aktif", t === nama);
-    });
-    if (nama === "info") muatInfoDesa();
-    if (nama === "admin") cekLoginDesa();
-  }
-
-  function pilihSubTab(sub) {
-    const daftarSub = ["surat", "input-kinerja", "rekap-kinerja", "posting-info"];
-    daftarSub.forEach(function(s) {
-      document.getElementById("sub-view-" + s).style.display = (s === sub) ? "block" : "none";
-      document.getElementById("sub-btn-" + s).classList.toggle("aktif", s === sub);
-    });
-    if (sub === "surat") muatDaftarSurat();
-    if (sub === "rekap-kinerja") muatRekapKinerja();
-    if (sub === "posting-info") muatInfoDesa();
-  }
-
-  async function muatInfoDesa() {
-    const wadahWarga = document.getElementById("wadahBeritaWarga");
-    const wadahAdmin = document.getElementById("listInfoAdmin");
-    try {
-      const res = await fetch(BASE_URL + "/rest/v1/info_desa?select=*&order=id.desc", {
-        headers: { "apikey": API_KEY }
-      });
-      const data = await res.json();
-      if (!Array.isArray(data)) {
-        wadahWarga.innerHTML = "<p style='color:#94a3b8;'>Belum ada informasi terbaru.</p>";
-        return;
+    function bukaTab(idTab, tombol) {
+      var tabs = ["profil", "info", "ajukan", "status", "admin"];
+      for (var i = 0; i < tabs.length; i++) {
+        var el = document.getElementById("tab-" + tabs[i]);
+        if (el) el.style.display = "none";
       }
-      if (data.length === 0) {
-        wadahWarga.innerHTML = "<p style='color:#94a3b8; text-align:center;'>Belum ada pengumuman yang diterbitkan.</p>";
-        if (wadahAdmin) wadahAdmin.innerHTML = "<p style='color:#94a3b8;'>Belum ada postingan.</p>";
-        return;
-      }
-      let htmlWarga = "";
-      let htmlAdmin = "";
-      data.forEach(function(item) {
-        const tgl = item.created_at ? new Date(item.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) : "";
-        htmlWarga +=
-          "<div class='berita-item'>" +
-            "<span class='tag-kat'>" + item.kategori + "</span>" +
-            "<small style='color:#94a3b8; margin-left:8px;'>" + tgl + "</small>" +
-            "<h4 style='margin:6px 0; color:#ffffff; font-size:16px;'>" + item.judul + "</h4>" +
-            "<p style='margin:0; font-size:13px; color:#cbd5e1; line-height:1.6; white-space:pre-line;'>" + item.isi + "</p>" +
-          "</div>";
-
-        htmlAdmin +=
-          "<div class='berita-item' style='display:flex; justify-content:space-between; align-items:center; gap:10px;'>" +
-            "<div><strong>" + item.judul + "</strong><br><small style='color:#94a3b8;'>" + item.kategori + " - " + tgl + "</small></div>" +
-            "<button class='btn btn-merah' onclick='hapusInfoDesa(" + item.id + ")'>Hapus</button>" +
-          "</div>";
-      });
-      wadahWarga.innerHTML = htmlWarga;
-      if (wadahAdmin) wadahAdmin.innerHTML = htmlAdmin;
-    } catch (e) {
-      wadahWarga.innerHTML = "<p style='color:#fca5a5;'>Gagal memuat info desa.</p>";
-    }
-  }
-
-  async function postingInfoDesa() {
-    const kat = document.getElementById("katInfo").value;
-    const judul = document.getElementById("judulInfo").value.trim();
-    const isi = document.getElementById("isiInfo").value.trim();
-    if (!judul || !isi) { alert("Isi judul dan isi pengumuman terlebih dahulu!"); return; }
-
-    const btn = document.getElementById("btnPostingInfo");
-    btn.innerText = "Menerbitkan...";
-    btn.disabled = true;
-
-    try {
-      const res = await fetch(BASE_URL + "/rest/v1/info_desa", {
-        method: "POST",
-        headers: {
-          "apikey": API_KEY,
-          "Authorization": "Bearer " + tokenDesa,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ kategori: kat, judul: judul, isi: isi })
-      });
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.message || "Gagal menerbitkan info");
-      }
-      document.getElementById("judulInfo").value = "";
-      document.getElementById("isiInfo").value = "";
-      alert("Informasi berhasil diterbitkan ke Papan Info Desa!");
-      muatInfoDesa();
-    } catch (e) {
-      alert("Error: " + e.message);
-    } finally {
-      btn.innerText = "Terbitkan ke Papan Info Desa";
-      btn.disabled = false;
-    }
-  }
-
-  async function hapusInfoDesa(id) {
-    if (!confirm("Hapus pengumuman ini?")) return;
-    await fetch(BASE_URL + "/rest/v1/info_desa?id=eq." + id, {
-      method: "DELETE",
-      headers: { "apikey": API_KEY, "Authorization": "Bearer " + tokenDesa }
-    });
-    muatInfoDesa();
-  }
-
-  async function kirimPermohonan() {
-    const nama = document.getElementById("namaWarga").value.trim();
-    const nik = document.getElementById("nikWarga").value.trim();
-    const dusun = document.getElementById("pilihDusun").value;
-    const rtrw = document.getElementById("rtRwWarga").value.trim();
-    const wa = document.getElementById("waWarga").value.trim();
-    const jenis = document.getElementById("jenisSurat").value;
-    const perlu = document.getElementById("keperluanWarga").value.trim();
-
-    if (!nama || !nik || !rtrw || !wa || !perlu) {
-      alert("Mohon lengkapi semua kolom bertanda bintang (*)!");
-      return;
+      var target = document.getElementById("tab-" + idTab);
+      if (target) target.style.display = "block";
+      var btns = document.querySelectorAll(".tab-btn");
+      for (var j = 0; j < btns.length; j++) { btns[j].classList.remove("aktif"); }
+      if (tombol) tombol.classList.add("aktif");
+      if (idTab === "info") muatInfoDesa();
+      if (idTab === "admin") cekLoginDesa();
     }
 
-    const kodeTiket = "SKR-" + Math.floor(1000 + Math.random() * 9000);
-    const btn = document.getElementById("btnKirimSurat");
-    btn.innerText = "Mengirim Data...";
-    btn.disabled = true;
+    function bukaSubTab(idSub, tombol) {
+      var subs = ["surat", "input-kinerja", "rekap-kinerja", "posting-info"];
+      for (var i = 0; i < subs.length; i++) {
+        var el = document.getElementById("sub-" + subs[i]);
+        if (el) el.style.display = "none";
+      }
+      var target = document.getElementById("sub-" + idSub);
+      if (target) target.style.display = "block";
+      var btns = document.querySelectorAll(".sub-btn");
+      for (var j = 0; j < btns.length; j++) { btns[j].classList.remove("aktif"); }
+      if (tombol) tombol.classList.add("aktif");
+      if (idSub === "surat") muatDaftarSurat();
+      if (idSub === "rekap-kinerja") muatRekapKinerja();
+      if (idSub === "posting-info") muatInfoAdmin();
+    }
 
-    try {
-      const res = await fetch(BASE_URL + "/rest/v1/permohonan_surat", {
+    async function muatInfoDesa() {
+      var wadah = document.getElementById("daftarInfoWarga");
+      if (!wadah) return;
+      wadah.innerHTML = "Memuat info desa...";
+      var res = await fetch(BASE_URL + "/rest/v1/info_desa?select=*&order=id.desc", { headers: { "apikey": API_KEY } });
+      var data = await res.json();
+      if (!Array.isArray(data) || data.length === 0) { wadah.innerHTML = "Belum ada pengumuman terbaru."; return; }
+      var html = "";
+      for (var i = 0; i < data.length; i++) {
+        html += "<div style='background:#0f172a;padding:15px;border-radius:10px;border-left:4px solid #0284c7;margin-bottom:10px;'><b>" + data[i].judul + "</b> <small>(" + data[i].kategori + ")</small><p style='margin:6px 0 0 0;color:#cbd5e1;'>" + data[i].isi + "</p></div>";
+      }
+      wadah.innerHTML = html;
+    }
+
+    async function kirimPermohonan() {
+      var nama = document.getElementById("namaWarga").value.trim();
+      var nik = document.getElementById("nikWarga").value.trim();
+      var dusun = document.getElementById("dusunWarga").value.trim();
+      var wa = document.getElementById("waWarga").value.trim();
+      var jenis = document.getElementById("jenisSurat").value;
+      var perlu = document.getElementById("keperluanWarga").value.trim();
+      if (!nama || !nik || !dusun || !wa || !perlu) { alert("Lengkapi semua kolom wajib!"); return; }
+      var kode = "SKR-" + Math.floor(1000 + Math.random() * 9000);
+      var res = await fetch(BASE_URL + "/rest/v1/permohonan_surat", {
         method: "POST",
         headers: { "apikey": API_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          kode_tiket: kodeTiket,
-          nama_warga: nama,
-          nik: nik,
-          dusun_rt: dusun + " " + rtrw,
-          no_wa: wa,
-          jenis_surat: jenis,
-          keperluan: perlu,
-          status: "Menunggu Verifikasi"
-        })
+        body: JSON.stringify({ kode_tiket: kode, nama_warga: nama, nik: nik, dusun_rt: dusun, no_wa: wa, jenis_surat: jenis, keperluan: perlu, status: "Menunggu Verifikasi" })
       });
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.message || "Gagal mengirim permohonan");
-      }
-      document.getElementById("hasilTiketBox").style.display = "block";
-      document.getElementById("teksKodeTiket").innerText = kodeTiket;
-      document.getElementById("namaWarga").value = "";
-      document.getElementById("nikWarga").value = "";
-      document.getElementById("rtRwWarga").value = "";
-      document.getElementById("waWarga").value = "";
-      document.getElementById("keperluanWarga").value = "";
-    } catch (e) {
-      alert("Error: " + e.message);
-    } finally {
-      btn.innerText = "Kirim Pengajuan Surat";
-      btn.disabled = false;
+      if (res.ok) {
+        document.getElementById("hasilTiketBox").style.display = "block";
+        document.getElementById("teksKodeTiket").innerText = kode;
+      } else { alert("Gagal mengirim surat."); }
     }
-  }
 
-  async function cekStatusTiket() {
-    const kode = document.getElementById("inputCekTiket").value.trim().toUpperCase();
-    const box = document.getElementById("hasilCekBox");
-    if (!kode) { alert("Masukkan Kode Tiket Anda!"); return; }
+    async function cekStatusTiket() {
+      var kode = document.getElementById("inputCekTiket").value.trim().toUpperCase();
+      var box = document.getElementById("hasilCekBox");
+      if (!kode) return;
+      box.style.display = "block";
+      var res = await fetch(BASE_URL + "/rest/v1/permohonan_surat?kode_tiket=eq." + kode + "&select=*", { headers: { "apikey": API_KEY } });
+      var data = await res.json();
+      if (!Array.isArray(data) || data.length === 0) { box.innerHTML = "Tiket tidak ditemukan."; }
+      else { box.innerHTML = "<b>" + data[0].nama_warga + "</b> - " + data[0].jenis_surat + "<br>Status: <b style='color:#34d399;'>" + data[0].status + "</b>"; }
+    }
 
-    box.style.display = "block";
-    box.innerHTML = "Mencari data tiket...";
-
-    try {
-      const res = await fetch(BASE_URL + "/rest/v1/permohonan_surat?kode_tiket=eq." + kode + "&select=*", {
-        headers: { "apikey": API_KEY }
-      });
-      const data = await res.json();
-      if (!Array.isArray(data) || data.length === 0) {
-        box.innerHTML = "<span style='color:#fca5a5;'>Kode Tiket <b>" + kode + "</b> tidak ditemukan. Pastikan penulisan benar.</span>";
+    function cekLoginDesa() {
+      if (tokenDesa !== "") {
+        document.getElementById("boxLoginDesa").style.display = "none";
+        document.getElementById("boxDasborDesa").style.display = "block";
+        var isPimpinan = EMAIL_PIMPINAN.indexOf(emailAktif.toLowerCase()) !== -1;
+        if (document.getElementById("btnSubRekap")) document.getElementById("btnSubRekap").style.display = isPimpinan ? "inline-block" : "none";
+        if (document.getElementById("btnSubInfo")) document.getElementById("btnSubInfo").style.display = isPimpinan ? "inline-block" : "none";
+        muatDaftarSurat();
       } else {
-        const s = data[0];
-        box.innerHTML =
-          "<strong>Nama Pemohon:</strong> " + s.nama_warga + "<br>" +
-          "<strong>Wilayah:</strong> " + s.dusun_rt + "<br>" +
-          "<strong>Jenis Surat:</strong> " + s.jenis_surat + "<br>" +
-          "<strong>Status Terkini:</strong> <span style='color:#34d399; font-weight:bold;'>" + s.status + "</span>";
+        document.getElementById("boxLoginDesa").style.display = "block";
+        document.getElementById("boxDasborDesa").style.display = "none";
       }
-    } catch (e) {
-      box.innerHTML = "<span style='color:#fca5a5;'>Gagal mengecek status: " + e.message + "</span>";
     }
-  }
 
-  function cekLoginDesa() {
-    if (tokenDesa !== "") {
-      document.getElementById("boxLoginDesa").style.display = "none";
-      document.getElementById("boxDasborDesa").style.display = "block";
-      document.getElementById("labelEmailAktif").innerText = emailAktif;
-
-      const isPimpinan = EMAIL_PIMPINAN.includes(emailAktif.toLowerCase());
-      document.getElementById("sub-btn-rekap-kinerja").style.display = isPimpinan ? "inline-block" : "none";
-      document.getElementById("sub-btn-posting-info").style.display = isPimpinan ? "inline-block" : "none";
-      document.getElementById("badgeRoleDesa").innerText = isPimpinan ? "● KEPALA DESA / ADMIN UTAMA" : "● PERANGKAT DESA TERAUTENTIKASI";
-
-      pilihSubTab("surat");
-    } else {
-      document.getElementById("boxLoginDesa").style.display = "block";
-      document.getElementById("boxDasborDesa").style.display = "none";
-    }
-  }
-
-  async function loginDesa() {
-    const email = document.getElementById("emailDesa").value.trim();
-    const pass = document.getElementById("passDesa").value;
-    const pesan = document.getElementById("pesanLoginDesa");
-    const btn = document.getElementById("btnLoginDesa");
-
-    btn.innerText = "Memeriksa...";
-    btn.disabled = true;
-    pesan.innerText = "";
-
-    try {
-      const res = await fetch(BASE_URL + "/auth/v1/token?grant_type=password", {
+    async function loginDesa() {
+      var email = document.getElementById("emailDesa").value.trim().toLowerCase();
+      var pass = document.getElementById("passDesa").value;
+      var res = await fetch(BASE_URL + "/auth/v1/token?grant_type=password", {
         method: "POST",
         headers: { "apikey": API_KEY, "Content-Type": "application/json" },
         body: JSON.stringify({ email: email, password: pass })
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error_description || data.msg || "Email atau password salah!");
+      var data = await res.json();
+      if (res.ok) {
+        tokenDesa = data.access_token; emailAktif = email;
+        localStorage.setItem("tokenDesaSukorejo", tokenDesa);
+        localStorage.setItem("emailDesaSukorejo", emailAktif);
+        cekLoginDesa();
+      } else { document.getElementById("pesanLoginDesa").innerText = "Login gagal!"; }
+    }
 
-      tokenDesa = data.access_token;
-      emailAktif = email;
-      localStorage.setItem("tokenDesaSukorejo", tokenDesa);
-      localStorage.setItem("emailDesaSukorejo", emailAktif);
+    function logoutDesa() {
+      tokenDesa = ""; emailAktif = "";
+      localStorage.removeItem("tokenDesaSukorejo");
+      localStorage.removeItem("emailDesaSukorejo");
       cekLoginDesa();
-    } catch (e) {
-      pesan.innerText = "Gagal Login: " + e.message;
-    } finally {
-      btn.innerText = "Masuk ke Dasbor";
-      btn.disabled = false;
     }
-  }
 
-  function logoutDesa() {
-    tokenDesa = "";
-    emailAktif = "";
-    localStorage.removeItem("tokenDesaSukorejo");
-    localStorage.removeItem("emailDesaSukorejo");
-    cekLoginDesa();
-  }
-
-  async function muatDaftarSurat() {
-    const tbody = document.getElementById("tabelSuratBody");
-    try {
-      const res = await fetch(BASE_URL + "/rest/v1/permohonan_surat?select=*&order=id.desc", {
-        headers: { "apikey": API_KEY, "Authorization": "Bearer " + tokenDesa }
-      });
-      if (res.status === 401) { logoutDesa(); return; }
-      const data = await res.json();
-      if (!Array.isArray(data)) {
-        tbody.innerHTML = "<tr><td colspan='5'>Info: " + (data.message || "Gagal memuat data") + "</td></tr>";
-        return;
+    async function muatDaftarSurat() {
+      var tbody = document.getElementById("tabelSuratBody");
+      if (!tbody) return;
+      var res = await fetch(BASE_URL + "/rest/v1/permohonan_surat?select=*&order=id.desc", { headers: { "apikey": API_KEY, "Authorization": "Bearer " + tokenDesa } });
+      var data = await res.json();
+      if (!Array.isArray(data)) return;
+      listSurat = data; tbody.innerHTML = "";
+      for (var i = 0; i < data.length; i++) {
+        var s = data[i];
+        var wa = (s.no_wa || "").replace(/^0/, "62").replace(/[^0-9]/g, "");
+        tbody.innerHTML += "<tr><td><b>" + s.kode_tiket + "</b><br>" + s.dusun_rt + "</td><td>" + s.nama_warga + "<br>" + s.nik + "</td><td>" + s.jenis_surat + "</td>" +
+          "<td><select onchange='ubahStatus(" + s.id + ",this.value)'><option" + (s.status==="Menunggu Verifikasi"?" selected":"") + ">Menunggu Verifikasi</option><option" + (s.status==="Sedang Diproses"?" selected":"") + ">Sedang Diproses</option><option" + (s.status==="Selesai & Siap Diambil"?" selected":"") + ">Selesai & Siap Diambil</option></select></td>" +
+          "<td><a href='https://wa.me" + wa + "' target='_blank'>WA</a> | <button onclick='cetakSurat(" + s.id + ")'>Cetak</button></td></tr>";
       }
-      listSurat = data;
-      tbody.innerHTML = "";
-
-      if (data.length === 0) {
-        tbody.innerHTML = "<tr><td colspan='5' style='text-align:center;'>Belum ada pengajuan surat masuk.</td></tr>";
-        return;
-      }
-
-      data.forEach(function(item) {
-        const waClean = (item.no_wa || "").replace(/^0/, "62").replace(/[^0-9]/g, "");
-        const pesanWA = encodeURIComponent("Halo Bapak/Ibu " + item.nama_warga + ", permohonan " + item.jenis_surat + " (Tiket: " + item.kode_tiket + ") statusnya saat ini: " + item.status + ". Terima kasih - Pemdes Sukorejo.");
-
-        tbody.innerHTML +=
-          "<tr>" +
-            "<td><strong>" + item.kode_tiket + "</strong><br><small style='color:#94a3b8;'>" + item.dusun_rt + "</small></td>" +
-            "<td>" + item.nama_warga + "<br><small style='color:#94a3b8;'>NIK: " + item.nik + "</small></td>" +
-            "<td>" + item.jenis_surat + "<br><small style='color:#94a3b8;'>" + item.keperluan + "</small></td>" +
-            "<td>" +
-              "<select onchange='ubahStatus(" + item.id + ", this.value)' style='padding:6px; font-size:12px;'>" +
-                "<option value='Menunggu Verifikasi'" + (item.status === "Menunggu Verifikasi" ? " selected" : "") + ">Menunggu Verifikasi</option>" +
-                "<option value='Sedang Diproses'" + (item.status === "Sedang Diproses" ? " selected" : "") + ">Sedang Diproses</option>" +
-                "<option value='Selesai & Siap Diambil'" + (item.status === "Selesai & Siap Diambil" ? " selected" : "") + ">Selesai & Siap Diambil</option>" +
-              "</select>" +
-            "</td>" +
-            "<td>" +
-              "<a href='https://wa.me/" + waClean + "?text=" + pesanWA + "' target='_blank' style='display:inline-block; background:#10b981; color:white; padding:5px 8px; border-radius:6px; text-decoration:none; font-size:11px; margin-bottom:4px;'>WA</a> " +
-              "<button onclick='cetakSurat(" + item.id + ")' style='background:#0284c7; color:white; border:none; padding:5px 8px; border-radius:6px; cursor:pointer; font-size:11px;'>Cetak</button>" +
-            "</td>" +
-          "</tr>";
-      });
-    } catch (e) {
-      tbody.innerHTML = "<tr><td colspan='5'>Gagal memuat data: " + e.message + "</td></tr>";
     }
-  }
 
-  async function ubahStatus(id, statusBaru) {
-    await fetch(BASE_URL + "/rest/v1/permohonan_surat?id=eq." + id, {
-      method: "PATCH",
-      headers: {
-        "apikey": API_KEY,
-        "Authorization": "Bearer " + tokenDesa,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ status: statusBaru })
-    });
-    muatDaftarSurat();
-  }
+    async function ubahStatus(id, st) {
+      await fetch(BASE_URL + "/rest/v1/permohonan_surat?id=eq." + id, {
+        method: "PATCH",
+        headers: { "apikey": API_KEY, "Authorization": "Bearer " + tokenDesa, "Content-Type": "application/json" },
+        body: JSON.stringify({ status: st })
+      });
+      muatDaftarSurat();
+    }
 
-  function cetakSurat(id) {
-    const s = listSurat.find(function(x) { return x.id === id; });
-    if (!s) return;
-    const win = window.open("", "_blank");
-    win.document.write(
-      "<html><head><title>Cetak Surat - " + s.kode_tiket + "</title></head>" +
-      "<body style='font-family:Times New Roman,serif; padding:40px; line-height:1.6;'>" +
-      "<div style='text-align:center; border-bottom:3px double black; padding-bottom:10px;'>" +
-      "<h3 style='margin:0;'>PEMERINTAH KABUPATEN MADIUN<br>KECAMATAN SARADAN<br>DESA SUKOREJO</h3>" +
-      "<p style='margin:4px 0 0 0; font-size:13px;'>Alamat: Jl. Raya Desa Sukorejo, Kec. Saradan, Kab. Madiun (Kode Pos 63155)</p></div>" +
-      "<h4 style='text-align:center; text-decoration:underline; margin-top:25px;'>" + s.jenis_surat.toUpperCase() + "</h4>" +
-      "<p style='text-align:center; margin-top:-10px;'>Nomor Register: " + s.kode_tiket + "</p>" +
-      "<p>Yang bertanda tangan di bawah ini Kepala Desa Sukorejo, Kecamatan Saradan, Kabupaten Madiun, menerangkan dengan sebenarnya bahwa:</p>" +
-      "<table style='margin-left:20px; margin-bottom:15px;'>" +
-      "<tr><td width='160'>Nama Lengkap</td><td>: <b>" + s.nama_warga + "</b></td></tr>" +
-      "<tr><td>NIK</td><td>: " + s.nik + "</td></tr>" +
-      "<tr><td>Alamat / Dusun</td><td>: " + s.dusun_rt + ", Desa Sukorejo</td></tr>" +
-      "<tr><td>Keperluan</td><td>: " + s.keperluan + "</td></tr>" +
-      "</table>" +
-      "<p>Demikian surat keterangan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.</p>" +
-      "<div style='float:right; text-align:center; margin-top:40px; width:240px;'>" +
-      "Sukorejo, " + new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) + "<br>" +
-      "Kepala Desa Sukorejo,<br><br><br><br><b><u>KUSHADIANTO</u></b></div>" +
-      "<script>window.print();<\/script></body></html>"
-    );
-    win.document.close();
-  }
+    function cetakSurat(id) {
+      var s = listSurat.find(function(x) { return x.id === id; });
+      if (!s) return;
+      var w = window.open("", "_blank");
+      w.document.write("<html><body style='font-family:Times New Roman;padding:40px;'><h3 style='text-align:center;'>PEMERINTAH KABUPATEN MADIUN<br>KECAMATAN SARADAN<br>DESA SUKOREJO</h3><hr><h4 style='text-align:center;'>" + s.jenis_surat.toUpperCase() + "</h4><p>Nama: <b>" + s.nama_warga + "</b><br>NIK: " + s.nik + "<br>Alamat: " + s.dusun_rt + "<br>Keperluan: " + s.keperluan + "</p><p style='text-align:right;margin-top:50px;'>Kepala Desa Sukorejo,<br><br><br><b><u>KUSHADIANTO</u></b></p><script>window.print();<\/script></body></html>");
+      w.document.close();
+    }
 
-  function exportRegisterExcel() {
-    if (listSurat.length === 0) { alert("Belum ada data surat!"); return; }
-    let csv = "No;Kode Tiket;Nama Warga;NIK;Dusun/RT;No WA;Jenis Surat;Keperluan;Status
-";
-    listSurat.forEach(function(s, i) {
-      csv += (i + 1) + ";" + s.kode_tiket + ';"' + s.nama_warga + '";'' + s.nik + ';"' + s.dusun_rt + '";'' + s.no_wa + ';"' + s.jenis_surat + '";"' + s.keperluan + '";' + s.status + "
-";
-    });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-    a.download = "Buku_Register_Surat_Desa_Sukorejo.csv";
-    a.click();
-  }
-
-  async function kirimLaporanKinerja() {
-    const perangkatVal = document.getElementById("pilihPerangkatKinerja").value.split("|");
-    const tgl = document.getElementById("tglKegiatan").value;
-    const uraian = document.getElementById("uraianKegiatan").value.trim();
-
-    if (!tgl || !uraian) { alert("Isi tanggal dan uraian kegiatan terlebih dahulu!"); return; }
-
-    const btn = document.getElementById("btnKirimKinerja");
-    btn.innerText = "Mengirim Laporan...";
-    btn.disabled = true;
-
-    try {
-      const res = await fetch(BASE_URL + "/rest/v1/laporan_kinerja", {
+    async function kirimKinerja() {
+      var p = document.getElementById("pilihPerangkat").value.split(" - ");
+      var tgl = document.getElementById("tglKinerja").value;
+      var ur = document.getElementById("uraianKinerja").value.trim();
+      if (!tgl || !ur) { alert("Isi tanggal dan kegiatan!"); return; }
+      var res = await fetch(BASE_URL + "/rest/v1/laporan_kinerja", {
         method: "POST",
-        headers: {
-          "apikey": API_KEY,
-          "Authorization": "Bearer " + tokenDesa,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          email_perangkat: emailAktif,
-          nama_perangkat: perangkatVal[0],
-          jabatan: perangkatVal[1],
-          tanggal_kegiatan: tgl,
-          uraian_kegiatan: uraian
-        })
+        headers: { "apikey": API_KEY, "Authorization": "Bearer " + tokenDesa, "Content-Type": "application/json" },
+        body: JSON.stringify({ email_perangkat: emailAktif, nama_perangkat: p[0], jabatan: p[1] || "-", tanggal_kegiatan: tgl, uraian_kegiatan: ur })
       });
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.message || "Gagal mengirim laporan kinerja");
-      }
-      document.getElementById("uraianKegiatan").value = "";
-      alert("Laporan kinerja harian berhasil dikirim!");
-    } catch (e) {
-      alert("Error: " + e.message);
-    } finally {
-      btn.innerText = "Kirim Laporan Kinerja";
-      btn.disabled = false;
+      if (res.ok) { alert("Terkirim!"); document.getElementById("uraianKinerja").value = ""; }
     }
-  }
 
-  async function muatRekapKinerja() {
-    const tbody = document.getElementById("tabelKinerjaBody");
-    try {
-      const res = await fetch(BASE_URL + "/rest/v1/laporan_kinerja?select=*&order=id.desc", {
-        headers: { "apikey": API_KEY, "Authorization": "Bearer " + tokenDesa }
-      });
-      const data = await res.json();
-      if (!Array.isArray(data)) {
-        tbody.innerHTML = "<tr><td colspan='4'>Akses ditolak atau tabel belum dibuat.</td></tr>";
-        return;
-      }
-      listKinerja = data;
-      tbody.innerHTML = "";
-      if (data.length === 0) {
-        tbody.innerHTML = "<tr><td colspan='4' style='text-align:center;'>Belum ada laporan kinerja yang masuk.</td></tr>";
-        return;
-      }
-      data.forEach(function(k) {
-        tbody.innerHTML +=
-          "<tr>" +
-            "<td>" + k.tanggal_kegiatan + "</td>" +
-            "<td><strong>" + k.nama_perangkat + "</strong><br><small style='color:#94a3b8;'>" + k.jabatan + "</small></td>" +
-            "<td style='white-space:pre-line;'>" + k.uraian_kegiatan + "</td>" +
-            "<td><button class='btn btn-merah' onclick='hapusKinerja(" + k.id + ")'>Hapus</button></td>" +
-          "</tr>";
-      });
-    } catch (e) {
-      tbody.innerHTML = "<tr><td colspan='4'>Gagal memuat rekap kinerja.</td></tr>";
-    }
-  }
-
-  async function hapusKinerja(id) {
-    if (!confirm("Hapus catatan kinerja ini?")) return;
-    await fetch(BASE_URL + "/rest/v1/laporan_kinerja?id=eq." + id, {
-      method: "DELETE",
-      headers: { "apikey": API_KEY, "Authorization": "Bearer " + tokenDesa }
-    });
-    muatRekapKinerja();
-  }
-
-  function exportKinerjaExcel() {
-    if (listKinerja.length === 0) { alert("Belum ada data kinerja!"); return; }
-    let csv = "No;Tanggal;Nama Perangkat;Jabatan;Email Akun;Uraian Kegiatan
-";
-    listKinerja.forEach(function(k, i) {
-      csv += (i + 1) + ";" + k.tanggal_kegiatan + ';"' + k.nama_perangkat + '";"' + k.jabatan + '";' + k.email_perangkat + ';"' + (k.uraian_kegiatan || "").replace(/
-/g, " ") + '"
-';
-    });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-    a.download = "Rekap_Kinerja_Perangkat_Desa_Sukorejo.csv";
-    a.click();
-  }
-</script>
-</body>
-</html>
+    async function muatRekapKinerja() {
+      var tbody = document.getElementById("tabelKinerjaBody");
+      if (!tbody) return;
+      var res = await fetch(BASE_URL + "/rest/v1/laporan_kinerja?select=*&order=id.desc", { headers: { "apikey": API_KEY, "Authorization": "Bearer " + tokenDesa } });
+      var data = await res.json();
+      if (!Array.isArray(data)) return;
+      listKinerja = data; tbody.innerHTML = "";
+      for (var i = 0; i < data.length; i++) {
