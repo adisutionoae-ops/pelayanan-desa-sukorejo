@@ -1,7 +1,7 @@
 
 
 
-// Tambahan Gaya Visual & Background Khas Desa Sukorejo (Hijau & Kuning Emas)
+// Gaya Visual & Background Foto Kantor Kepala Desa Sukorejo
 const gayaVisual = document.createElement("style");
 gayaVisual.innerHTML = `
   body {
@@ -10,22 +10,23 @@ gayaVisual.innerHTML = `
     min-height: 100vh;
     font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     color: #f8fafc;
-    /* Latar hijau hutan gelap elegan dengan pendaran cahaya hijau segar & kuning keemasan */
-    background-color: #051811;
+    /* Menampilkan foto bg-desa.png dengan lapisan gelap tipis (35%) agar kantor desa terlihat jelas */
     background-image: 
-      radial-gradient(circle at 12% 12%, rgba(16, 185, 129, 0.30) 0%, transparent 48%),
-      radial-gradient(circle at 88% 85%, rgba(250, 204, 21, 0.24) 0%, transparent 48%),
-      linear-gradient(135deg, #06281e 0%, #03110c 100%);
+      linear-gradient(rgba(10, 18, 28, 0.35), rgba(10, 18, 28, 0.50)),
+      url('bg-desa.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
     background-attachment: fixed;
   }
 
-  /* Efek kaca transparan dengan bingkai aksen kuning keemasan lembut */
+  /* Kotak utama aplikasi semi-transparan dengan efek kaca (Glassmorphism) */
   #app > div {
-    background: rgba(15, 38, 30, 0.80) !important;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(250, 204, 21, 0.35) !important;
-    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+    background: rgba(15, 23, 42, 0.80) !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(250, 204, 21, 0.45) !important;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
   }
 `;
 document.head.appendChild(gayaVisual);
