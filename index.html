@@ -1,4 +1,40 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>SIP Desa Sukorejo</title><link rel="manifest" href="manifest.json"></head>
-<body style="font-family:sans-serif;background:#0f172a;color:#f8fafc;padding:16px;"><div id="app"></div>
-<script src="app.js"></script></body></html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIP Desa Sukorejo - Pelayanan Online</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0284c7">
+  <link rel="icon" href="icon-512.png" type="image/png">
+  <style>
+    html, body {
+      margin: 0 !important;
+      padding: 15px !important;
+      min-height: 100vh !important;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color: #f8fafc;
+      background-color: #0f172a;
+      background-image: 
+        linear-gradient(rgba(10, 18, 28, 0.35), rgba(10, 18, 28, 0.50)),
+        url('bg-desa.png') !important;
+      background-size: cover !important;
+      background-position: center !important;
+      background-repeat: no-repeat !important;
+      background-attachment: fixed !important;
+    }
+
+    #app > div {
+      background: rgba(15, 23, 42, 0.78) !important;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(250, 204, 21, 0.45) !important;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script src="app.js"></script>
+</body>
+</html>
