@@ -7,164 +7,329 @@
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0284c7">
   <style>
-    * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; margin: 0; padding: 20px 15px; }
-    .container { max-width: 920px; margin: auto; }
-    .header {
-      background: linear-gradient(135deg, #1e293b, #0f172a);
-      border: 1px solid #334155;
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 16px;
+    }
+    .container { max-width: 820px; margin: auto; }
+    .header-utama {
+      background: linear-gradient(135deg, #0284c7, #0f172a);
+      padding: 20px 18px;
       border-radius: 16px;
-      padding: 20px;
+      border: 1px solid #38bdf8;
+      margin-bottom: 16px;
       display: flex;
       align-items: center;
-      gap: 18px;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: center;
+    }
+    .header-logo {
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .badge-desa {
+      display: inline-block;
+      background-color: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+    }
+    .header-utama h1 { margin: 6px 0 4px 0; font-size: 20px; color: #ffffff; }
+    .header-utama p { margin: 0; font-size: 12px; color: #e2e8f0; }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
       margin-bottom: 18px;
     }
-    .header img { width: 76px; height: 76px; object-fit: contain; border-radius: 50%; background: white; padding: 3px; }
-    .header h1 { margin: 0; font-size: 20px; color: #38bdf8; }
-    .header p { margin: 4px 0 0 0; font-size: 13px; color: #cbd5e1; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
     .tab-btn {
-      flex: 1; min-width: 150px; padding: 11px 14px;
-      background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
-      border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 13px;
+      padding: 10px 6px;
+      background-color: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 12px;
+      text-align: center;
+      transition: 0.2s;
     }
-    .tab-btn.aktif { background: #0284c7; color: white; border-color: #38bdf8; }
+    .tab-btn.aktif {
+      background-color: #0284c7;
+      color: #ffffff;
+      border-color: #38bdf8;
+    }
+
     .card {
-      background: #1e293b; border: 1px solid #334155; border-radius: 14px;
-      padding: 22px; margin-bottom: 18px;
+      background-color: #1e293b;
+      padding: 22px;
+      border-radius: 16px;
+      border: 1px solid #334155;
+      margin-bottom: 16px;
     }
-    h2, h3 { color: #38bdf8; margin-top: 0; }
+    h2 { color: #38bdf8; margin-top: 0; font-size: 18px; border-bottom: 1px solid #334155; padding-bottom: 10px; }
+    h3 { color: #7dd3fc; font-size: 15px; margin-top: 18px; margin-bottom: 8px; }
     label { display: block; margin-top: 12px; margin-bottom: 5px; font-size: 13px; color: #cbd5e1; }
     input, select, textarea {
-      width: 100%; padding: 10px 12px; border-radius: 8px;
-      border: 1px solid #475569; background: #0f172a; color: white; font-size: 14px;
+      width: 100%;
+      padding: 11px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background-color: #0f172a;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
     }
     .btn {
-      padding: 11px 18px; border: none; border-radius: 8px;
-      font-weight: bold; cursor: pointer; font-size: 14px; margin-top: 14px;
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 14px;
     }
-    .btn-primary { background: #0284c7; color: white; width: 100%; }
-    .btn-success { background: #10b981; color: white; width: 100%; }
-    .btn-danger { background: #ef4444; color: white; padding: 6px 10px; font-size: 12px; margin-top: 0; }
-    .btn-sm { padding: 6px 12px; font-size: 12px; margin-top: 0; }
-    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13px; }
-    th, td { padding: 10px; text-align: left; border-bottom: 1px solid #334155; vertical-align: top; }
-    th { background: #0f172a; color: #38bdf8; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-    .info-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 14px; }
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; background: #0369a1; color: #e0f2fe; }
-    .sub-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid #334155; padding-bottom: 12px; }
-    .sub-btn { background: #0f172a; color: #94a3b8; border: 1px solid #334155; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: bold; }
-    .sub-btn.aktif { background: #10b981; color: white; border-color: #34d399; }
+    .btn-biru { background-color: #0284c7; color: white; }
+    .btn-hijau { background-color: #10b981; color: white; }
+    .btn-abu { background-color: #475569; color: white; width: auto; margin-top: 0; padding: 7px 12px; font-size: 12px; }
+    .btn-merah { background-color: #ef4444; color: white; width: auto; margin-top: 0; padding: 5px 10px; font-size: 11px; }
+
+    .grid-info {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .kotak-stat {
+      background-color: #0f172a;
+      padding: 14px;
+      border-radius: 10px;
+      border-left: 4px solid #38bdf8;
+    }
+    .kotak-stat small { color: #94a3b8; display: block; font-size: 11px; }
+    .kotak-stat strong { color: #ffffff; font-size: 15px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 10px;
+      text-align: left;
+      border-bottom: 1px solid #334155;
+      vertical-align: top;
+    }
+    th { background-color: #0f172a; color: #38bdf8; }
+
+    .berita-item {
+      background-color: #0f172a;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      margin-bottom: 12px;
+    }
+    .tag-kat {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: bold;
+      background-color: #0284c7;
+      color: white;
+      margin-bottom: 6px;
+    }
+
+    .sub-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #334155;
+    }
+    .sub-btn {
+      padding: 8px 12px;
+      background-color: #0f172a;
+      color: #cbd5e1;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .sub-btn.aktif { background-color: #10b981; color: white; border-color: #34d399; }
+
+    @media (max-width: 600px) {
+      .nav-tabs { grid-template-columns: repeat(2, 1fr); }
+      .header-logo { width: 54px; height: 54px; }
+      .header-utama h1 { font-size: 16px; }
+    }
   </style>
 </head>
 <body>
+
 <div class="container">
-
-  <div class="header">
-    <img src="logo-sukorejo.png" alt="Logo Desa Sukorejo" onerror="this.src='icon-512.png'">
-    <div>
+  <!-- HEADER 2 LOGO KIRI KANAN -->
+  <div class="header-utama">
+    <img src="logo-madiun.png" alt="Logo Kabupaten Madiun" class="header-logo">
+    <div style="flex: 1;">
+      <span class="badge-desa">PORTAL PELAYANAN & INFORMASI DESA</span>
       <h1>PEMERINTAH DESA SUKOREJO</h1>
-      <p>Kecamatan Saradan, Kabupaten Madiun, Provinsi Jawa Timur • Kode Pos 63155</p>
-      <p style="color:#34d399; font-size:12px; margin-top:4px;">Sistem Informasi & Pelayanan Administrasi Online Terpadu</p>
+      <p>Kecamatan Saradan, Kabupaten Madiun, Provinsi Jawa Timur (Kode Pos 63155)</p>
     </div>
+    <img src="logo-sukorejo.png" alt="Logo Desa Sukorejo" class="header-logo">
   </div>
 
-  <div class="tabs">
-    <button class="tab-btn aktif" id="btn-tab-profil" onclick="pilihTab('profil')">1. Profil & Info Desa</button>
-    <button class="tab-btn" id="btn-tab-ajukan" onclick="pilihTab('ajukan')">2. Ajukan Surat</button>
-    <button class="tab-btn" id="btn-tab-status" onclick="pilihTab('status')">3. Cek Status Surat</button>
-    <button class="tab-btn" id="btn-tab-admin" onclick="pilihTab('admin')">4. Perangkat Desa</button>
+  <!-- 5 MENU UTAMA -->
+  <div class="nav-tabs">
+    <button class="tab-btn aktif" id="btn-tab-profil" onclick="pilihTab('profil')">1. Profil Desa</button>
+    <button class="tab-btn" id="btn-tab-info" onclick="pilihTab('info')">2. Info Desa</button>
+    <button class="tab-btn" id="btn-tab-ajukan" onclick="pilihTab('ajukan')">3. Ajukan Surat</button>
+    <button class="tab-btn" id="btn-tab-status" onclick="pilihTab('status')">4. Cek Status</button>
+    <button class="tab-btn" id="btn-tab-admin" onclick="pilihTab('admin')">5. Perangkat Desa</button>
   </div>
 
-  <!-- TAB 1: PROFIL & INFO DESA -->
-  <div id="tab-profil">
+  <!-- TAB 1: PROFIL DESA -->
+  <div id="view-profil">
     <div class="card">
-      <div style="display:flex; align-items:center; gap:15px; flex-wrap:wrap; margin-bottom:14px;">
-        <img src="logo-sukorejo.png" alt="Lambang Desa Sukorejo" style="width:82px; height:82px; border-radius:50%; background:white; padding:4px;" onerror="this.style.display='none'">
-        <div>
-          <h2 style="margin-bottom:4px;">Profil Wilayah Desa Sukorejo</h2>
-          <p style="margin:0; font-size:13px; color:#cbd5e1;">Kode Wilayah Kemendagri: <b>35.19.12.2006</b> • Luas Wilayah: <b>3,79 km² (± 379 Ha)</b></p>
+      <h2>Profil & Gambaran Umum Desa Sukorejo</h2>
+      <p style="font-size: 14px; line-height: 1.6; color: #e2e8f0;">
+        Desa Sukorejo merupakan salah satu desa strategis di wilayah Kecamatan Saradan, Kabupaten Madiun, Provinsi Jawa Timur. Memiliki potensi unggulan pada sektor pertanian pangan dan palawija (padi, jagung, tebu), tata kelola Tanah Kas Desa (TKD) yang transparan, serta pertumbuhan UMKM warga yang didukung budaya gotong royong dan identitas Kampung Pesilat Madiun.
+      </p>
+
+      <div class="grid-info">
+        <div class="kotak-stat">
+          <small>Kepala Desa Sukorejo</small>
+          <strong>KUSHADIANTO</strong>
+        </div>
+        <div class="kotak-stat">
+          <small>Luas Wilayah & Kode Desa</small>
+          <strong>3,79 km2 (35.19.12.2006)</strong>
+        </div>
+        <div class="kotak-stat">
+          <small>Pembagian Wilayah</small>
+          <strong>7 Dusun & 31 Rukun Tetangga (RT)</strong>
+        </div>
+        <div class="kotak-stat">
+          <small>Jam Pelayanan Balai Desa</small>
+          <strong>Senin - Jumat (08.00 - 15.00 WIB)</strong>
         </div>
       </div>
 
-      <div class="grid-2">
-        <div class="info-box">
-          <h3 style="font-size:15px;">Visi & Misi Pelayanan</h3>
-          <p style="font-size:13px; line-height:1.6; color:#e2e8f0; margin:0;">
-            <b>Visi:</b> Terwujudnya Desa Sukorejo yang Maju, Mandiri, Sejahtera, dan Berbasis Pelayanan Publik Digital yang Transparan.<br><br>
-            <b>Misi:</b> Meningkatkan kualitas pelayanan administrasi masyarakat secara cepat, memperkuat ketahanan pangan pertanian desa, serta mengoptimalkan potensi ekonomi lokal dan UMKM.
-          </p>
-        </div>
-        <div class="info-box">
-          <h3 style="font-size:15px;">Potensi Menonjol & Geografis</h3>
-          <p style="font-size:13px; line-height:1.6; color:#e2e8f0; margin:0;">
-            • <b>Sentra Pertanian Pangan:</b> Lahan sawah produktif penghasil padi, jagung, dan palawija dengan tata kelola Tanah Kas Desa (TKD) yang tertib.<br>
-            • <b>Lokasi Strategis:</b> Berada di jalur lintasan strategis Kecamatan Saradan yang mendukung pertumbuhan usaha dagang dan jasa warga.<br>
-            • <b>Jam Pelayanan Balai Desa:</b> Senin–Kamis (08.00–14.00 WIB), Jumat (08.00–11.00 WIB).
-          </p>
-        </div>
+      <h3>Visi & Misi Pemerintah Desa Sukorejo</h3>
+      <div style="background-color: #0f172a; padding: 14px; border-radius: 10px; font-size: 13px; line-height: 1.6;">
+        <p style="margin-top: 0;"><strong>Visi:</strong> <em>"Terwujudnya Desa Sukorejo yang Maju, Mandiri, Sejahtera, Transparan, dan Berakhlak Mulia Berbasis Potensi Pertanian dan Pelayanan Prima."</em></p>
+        <strong>Misi Utama:</strong>
+        <ul style="margin: 6px 0 0 18px; padding: 0;">
+          <li>Meningkatkan kualitas pelayanan administrasi kependudukan yang cepat, mudah, dan transparan berbasis digital.</li>
+          <li>Mendorong produktivitas pertanian, pengelolaan aset desa, dan pemberdayaan ekonomi UMKM masyarakat.</li>
+          <li>Memperkuat pembangunan infrastruktur merata di seluruh 7 dusun serta menjaga kerukunan dan keamanan warga.</li>
+        </ul>
       </div>
 
-      <h3 style="margin-top:20px; font-size:16px;">Pembagian Wilayah Administratif (7 Dusun & 31 RT)</h3>
-      <div class="grid-2" style="font-size:13px;">
-        <div class="info-box">1. <b>Dusun Sukorejo 1</b> (RT 01 – RT 08)<br>2. <b>Dusun Sukorejo 2</b> (RT 09 – RT 16)<br>3. <b>Dusun Menggung</b> (RT 17 – RT 20)<br>4. <b>Dusun Kedungpring</b> (RT 21 – RT 24)</div>
-        <div class="info-box">5. <b>Dusun Pandansari</b> (RT 25 – RT 26)<br>6. <b>Dusun Bangasri</b> (RT 27 – RT 28)<br>7. <b>Dusun Kaligunting</b> (RT 29 – RT 31)</div>
-      </div>
-
-      <h3 style="margin-top:20px; font-size:16px;">Susunan Pemerintahan Desa Sukorejo</h3>
+      <h3>Pembagian Wilayah Administratif (7 Dusun & 31 RT)</h3>
       <table>
         <thead>
-          <tr><th>Jabatan</th><th>Nama Lengkap</th><th>Keterangan / Wilayah</th></tr>
+          <tr>
+            <th>No</th>
+            <th>Nama Dusun</th>
+            <th>Cakupan Wilayah RT</th>
+          </tr>
         </thead>
         <tbody>
-          <tr><td><b>Kepala Desa</b></td><td><b>KUSHADIANTO</b></td><td>Pimpinan Pemerintah Desa</td></tr>
-          <tr><td>Sekretaris Desa (Sekdes)</td><td>PRASTYO EKO CAHYONO</td><td>Sekretariat Desa</td></tr>
-          <tr><td>Kaur Keuangan</td><td>HENDRO WIBOWO</td><td>Urusan Keuangan</td></tr>
-          <tr><td>Kaur Perencanaan</td><td>YENI MARGIANTI</td><td>Urusan Perencanaan</td></tr>
-          <tr><td>Kaur TU dan Umum</td><td>BUDI ASWIN</td><td>Plt. Kaur TU & Umum</td></tr>
-          <tr><td>Kasi Pemerintahan</td><td>SUHADI</td><td>Seksi Pemerintahan</td></tr>
-          <tr><td>Kasi Kesejahteraan & Pelayanan</td><td>BUDI ASWIN</td><td>Seksi Kesra & Pelayanan</td></tr>
-          <tr><td>Kamituwo Sukorejo</td><td>GHATUT CAHYO BARUNO</td><td>Dusun Sukorejo (RT 01 – RT 16)</td></tr>
-          <tr><td>Kamituwo Menggung</td><td>CATUR PRASAKTIONO</td><td>Dusun Menggung (RT 17 – RT 20)</td></tr>
-          <tr><td>Kamituwo Kedungpring</td><td>KUSWANTO</td><td>Dusun Kedungpring (RT 21 – RT 24)</td></tr>
-          <tr><td>Kamituwo Pandansari</td><td>DHADIN PIFTRA JUANA</td><td>Dusun Pandansari (RT 25 – RT 26)</td></tr>
-          <tr><td>Kamituwo Bangasri</td><td>DHADIN PIFTRA JUANA</td><td>Plt. Dusun Bangasri (RT 27 – RT 28)</td></tr>
-          <tr><td>Kamituwo Kaligunting</td><td>ADI SUTIONO</td><td>Dusun Kaligunting (RT 29 – RT 31)</td></tr>
+          <tr><td>1</td><td><strong>Dusun Sukorejo 1</strong></td><td>RT 01 s/d RT 08</td></tr>
+          <tr><td>2</td><td><strong>Dusun Sukorejo 2</strong></td><td>RT 09 s/d RT 16</td></tr>
+          <tr><td>3</td><td><strong>Dusun Menggung</strong></td><td>RT 17 s/d RT 20</td></tr>
+          <tr><td>4</td><td><strong>Dusun Kedungpring</strong></td><td>RT 21 s/d RT 24</td></tr>
+          <tr><td>5</td><td><strong>Dusun Pandansari</strong></td><td>RT 25 s/d RT 26</td></tr>
+          <tr><td>6</td><td><strong>Dusun Bangasri</strong></td><td>RT 27 s/d RT 28</td></tr>
+          <tr><td>7</td><td><strong>Dusun Kaligunting</strong></td><td>RT 29 s/d RT 31</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Susunan Perangkat Desa Sukorejo</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Jabatan</th>
+            <th>Nama Pejabat</th>
+            <th>Wilayah / Keterangan</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Kepala Desa</td><td><strong>KUSHADIANTO</strong></td><td>Pemerintah Desa Sukorejo</td></tr>
+          <tr><td>Sekretaris Desa (Sekdes)</td><td><strong>PRASTYO EKO CAHYONO</strong></td><td>Sekretariat Desa</td></tr>
+          <tr><td>Kaur Keuangan</td><td><strong>HENDRO WIBOWO</strong></td><td>Bidang Keuangan Desa</td></tr>
+          <tr><td>Kaur Perencanaan</td><td><strong>YENI MARGIANTI</strong></td><td>Bidang Perencanaan</td></tr>
+          <tr><td>Kaur TU & Umum (Plt.)</td><td><strong>BUDI ASWIN</strong></td><td>Pelaksana Tugas</td></tr>
+          <tr><td>Kasi Pemerintahan</td><td><strong>SUHADI</strong></td><td>Bidang Pemerintahan</td></tr>
+          <tr><td>Kasi Kesejahteraan & Pelayanan</td><td><strong>BUDI ASWIN</strong></td><td>Bidang Kesra & Pelayanan</td></tr>
+          <tr><td>Kamituwo Sukorejo</td><td><strong>GHATUT CAHYO BARUNO</strong></td><td>Dusun Sukorejo (RT 01 - RT 16)</td></tr>
+          <tr><td>Kamituwo Menggung</td><td><strong>CATUR PRASAKTIONO</strong></td><td>Dusun Menggung (RT 17 - RT 20)</td></tr>
+          <tr><td>Kamituwo Kedungpring</td><td><strong>KUSWANTO</strong></td><td>Dusun Kedungpring (RT 21 - RT 24)</td></tr>
+          <tr><td>Kamituwo Pandansari</td><td><strong>DHADIN PIFTRA JUANA</strong></td><td>Dusun Pandansari (RT 25 - RT 26)</td></tr>
+          <tr><td>Kamituwo Bangasri (Plt.)</td><td><strong>DHADIN PIFTRA JUANA</strong></td><td>Dusun Bangasri (RT 27 - RT 28)</td></tr>
+          <tr><td>Kamituwo Kaligunting</td><td><strong>ADI SUTIONO</strong></td><td>Dusun Kaligunting (RT 29 - RT 31)</td></tr>
         </tbody>
       </table>
     </div>
+  </div>
 
+  <!-- TAB 2: PAPAN INFORMASI DESA (MENU KHUSUS) -->
+  <div id="view-info" style="display: none;">
     <div class="card">
-      <h2>Informasi & Pengumuman Terbaru Desa</h2>
-      <div id="wadahInfoDesa" style="font-size:14px; color:#cbd5e1;">Memuat informasi terbaru...</div>
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 10px; margin-bottom: 14px;">
+        <h2 style="border: none; padding: 0; margin: 0;">Papan Informasi & Pengumuman Desa</h2>
+        <button class="btn btn-abu" onclick="muatInfoDesa()">Segarkan</button>
+      </div>
+      <p style="font-size: 13px; color: #94a3b8; margin-top: 0;">Informasi resmi kegiatan pemerintahan, jadwal bantuan sosial, musyawarah desa, dan pengumuman terbaru bagi warga Desa Sukorejo.</p>
+      <div id="wadahBeritaWarga">
+        <p style="color: #94a3b8; text-align: center;">Memuat informasi terbaru dari server...</p>
+      </div>
     </div>
   </div>
 
-  <!-- TAB 2: AJUKAN SURAT -->
-  <div id="tab-ajukan" style="display:none;">
+  <!-- TAB 3: AJUKAN SURAT -->
+  <div id="view-ajukan" style="display: none;">
     <div class="card">
       <h2>Formulir Pengajuan Surat Online</h2>
-      <p style="font-size:13px; color:#94a3b8;">Isi data sesuai KTP/KK. Simpan Kode Tiket setelah mengirim permohonan.</p>
+      <p style="font-size: 13px; color: #94a3b8;">Isi data sesuai KTP/KK Anda. Simpan Kode Tiket yang muncul setelah mengirim permohonan.</p>
+
       <label>Nama Lengkap Pemohon *</label>
-      <input type="text" id="namaWarga" placeholder="Nama lengkap sesuai KTP">
+      <input type="text" id="namaWarga" placeholder="Contoh: Budi Santoso">
+
       <label>NIK (16 Digit) *</label>
       <input type="text" id="nikWarga" maxlength="16" placeholder="3519xxxxxxxxxxxx">
-      <label>Wilayah Dusun *</label>
-      <select id="pilihDusun">
-        <option value="Dusun Sukorejo 1 (RT 01-08)">Dusun Sukorejo 1 (RT 01 – RT 08)</option>
-        <option value="Dusun Sukorejo 2 (RT 09-16)">Dusun Sukorejo 2 (RT 09 – RT 16)</option>
-        <option value="Dusun Menggung (RT 17-20)">Dusun Menggung (RT 17 – RT 20)</option>
-        <option value="Dusun Kedungpring (RT 21-24)">Dusun Kedungpring (RT 21 – RT 24)</option>
-        <option value="Dusun Pandansari (RT 25-26)">Dusun Pandansari (RT 25 – RT 26)</option>
-        <option value="Dusun Bangasri (RT 27-28)">Dusun Bangasri (RT 27 – RT 28)</option>
-        <option value="Dusun Kaligunting (RT 29-31)">Dusun Kaligunting (RT 29 – RT 31)</option>
+
+      <label>Pilih Dusun & Isi Nomor RT/RW *</label>
+      <select id="pilihDusun" style="margin-bottom: 8px;">
+        <option value="Dusun Sukorejo 1">Dusun Sukorejo 1 (RT 01 - RT 08)</option>
+        <option value="Dusun Sukorejo 2">Dusun Sukorejo 2 (RT 09 - RT 16)</option>
+        <option value="Dusun Menggung">Dusun Menggung (RT 17 - RT 20)</option>
+        <option value="Dusun Kedungpring">Dusun Kedungpring (RT 21 - RT 24)</option>
+        <option value="Dusun Pandansari">Dusun Pandansari (RT 25 - RT 26)</option>
+        <option value="Dusun Bangasri">Dusun Bangasri (RT 27 - RT 28)</option>
+        <option value="Dusun Kaligunting">Dusun Kaligunting (RT 29 - RT 31)</option>
       </select>
-      <label>Nomor RT / RW *</label>
-      <input type="text" id="rtRwWarga" placeholder="Contoh: RT 02 / RW 01">
+      <input type="text" id="rtRwWarga" placeholder="Ketik Nomor RT / RW, contoh: RT 030 / RW 005">
+
       <label>Nomor WhatsApp Aktif *</label>
       <input type="text" id="waWarga" placeholder="Contoh: 081234567890">
+
       <label>Jenis Surat yang Diajukan *</label>
       <select id="jenisSurat">
         <option value="Surat Keterangan Domisili">Surat Keterangan Domisili</option>
@@ -173,130 +338,160 @@
         <option value="Surat Pengantar KTP / KK">Surat Pengantar KTP / KK</option>
         <option value="Surat Pengantar SKCK">Surat Pengantar SKCK</option>
         <option value="Surat Keterangan Belum Menikah">Surat Keterangan Belum Menikah</option>
-        <option value="Surat Keterangan Beda Nama">Surat Keterangan Beda Nama / Identitas</option>
-        <option value="Surat Keterangan Kehilangan">Surat Keterangan Kehilangan</option>
+        <option value="Surat Keterangan Kelahiran / Kematian">Surat Keterangan Kelahiran / Kematian</option>
       </select>
-      <label>Keperluan / Keterangan Tambahan *</label>
-      <textarea id="keperluanWarga" rows="3" placeholder="Contoh: Persyaratan pengajuan kredit usaha / pendaftaran sekolah"></textarea>
-      <button class="btn btn-success" id="btnKirimSurat" onclick="kirimPermohonan()">Kirim Pengajuan Surat</button>
 
-      <div id="hasilTiketBox" style="display:none; margin-top:18px; padding:16px; background:#064e3b; border:1px solid #10b981; border-radius:10px; text-align:center;">
-        <div style="font-size:13px; color:#a7f3d0;">Permohonan berhasil dikirim! Simpan Kode Tiket Anda:</div>
-        <div id="teksKodeTiket" style="font-size:26px; font-weight:bold; color:#34d399; margin-top:6px;"></div>
+      <label>Keperluan / Keterangan Tambahan *</label>
+      <textarea id="keperluanWarga" rows="3" placeholder="Contoh: Persyaratan pengajuan KUR Bank / pendaftaran sekolah"></textarea>
+
+      <button class="btn btn-hijau" id="btnKirimSurat" onclick="kirimPermohonan()">Kirim Pengajuan Surat</button>
+
+      <div id="hasilTiketBox" style="display: none; margin-top: 16px; padding: 16px; background-color: #064e3b; border: 1px solid #10b981; border-radius: 10px;">
+        <strong>Permohonan Berhasil Dikirim!</strong><br>
+        <span style="font-size: 13px;">Simpan Kode Tiket ini untuk mengecek status surat Anda:</span>
+        <div id="teksKodeTiket" style="font-size: 24px; font-weight: bold; color: #34d399; margin-top: 6px;"></div>
       </div>
     </div>
   </div>
 
-  <!-- TAB 3: CEK STATUS SURAT -->
-  <div id="tab-status" style="display:none;">
+  <!-- TAB 4: CEK STATUS -->
+  <div id="view-status" style="display: none;">
     <div class="card">
       <h2>Cek Status Pengajuan Surat</h2>
-      <label>Masukkan Kode Tiket Anda (Contoh: SKR-1234)</label>
-      <input type="text" id="inputCekTiket" placeholder="SKR-XXXX">
-      <button class="btn btn-primary" onclick="cekStatusTiket()">Cek Status Sekarang</button>
-      <div id="hasilCekBox" class="info-box" style="display:none; margin-top:16px; font-size:14px; line-height:1.7;"></div>
+      <p style="font-size: 13px; color: #94a3b8;">Masukkan Kode Tiket (contoh: SKR-1234) untuk melihat progres surat Anda.</p>
+      <input type="text" id="inputCekTiket" placeholder="Masukkan Kode Tiket Anda">
+      <button class="btn btn-biru" onclick="cekStatusTiket()">Cek Status Sekarang</button>
+      <div id="hasilCekBox" style="display: none; margin-top: 16px; padding: 16px; background-color: #0f172a; border-radius: 10px; border-left: 4px solid #38bdf8; line-height: 1.6;"></div>
     </div>
   </div>
 
-  <!-- TAB 4: PERANGKAT DESA & KADES -->
-  <div id="tab-admin" style="display:none;">
-    <div class="card" id="boxLoginDesa" style="max-width:420px; margin:auto;">
-      <h2>Login Perangkat Desa & Kades</h2>
-      <p style="font-size:13px; color:#94a3b8;">Masuk menggunakan akun resmi perangkat Desa Sukorejo.</p>
-      <label>Email Perangkat Desa</label>
-      <input type="email" id="emailDesa" placeholder="nama@desa.sukorejo.id">
+  <!-- TAB 5: PERANGKAT DESA (ADMIN & KADES) -->
+  <div id="view-admin" style="display: none;">
+    <!-- FORM LOGIN -->
+    <div class="card" id="boxLoginDesa" style="max-width: 420px; margin: auto;">
+      <h2>Login Perangkat Desa Sukorejo</h2>
+      <p style="font-size: 13px; color: #94a3b8;">Masuk menggunakan akun resmi perangkat desa atau Kepala Desa.</p>
+      <label>Email Akun Desa</label>
+      <input type="email" id="emailDesa" placeholder="adminpelayanan@desa.sukorejo.id">
       <label>Password</label>
       <input type="password" id="passDesa" placeholder="••••••••">
-      <button class="btn btn-primary" id="btnLoginDesa" onclick="loginDesa()">Masuk Dasbor Desa</button>
-      <p id="pesanLoginDesa" style="color:#fca5a5; font-size:13px; margin-top:10px;"></p>
+      <button class="btn btn-biru" id="btnLoginDesa" onclick="loginDesa()">Masuk ke Dasbor</button>
+      <p id="pesanLoginDesa" style="color: #fca5a5; font-size: 13px; margin-top: 10px;"></p>
     </div>
 
-    <div class="card" id="boxDasborDesa" style="display:none;">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+    <!-- DASBOR SETELAH LOGIN -->
+    <div class="card" id="boxDasborDesa" style="display: none;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
         <div>
-          <span id="badgeRoleDesa" class="badge">PERANGKAT DESA</span>
-          <h2 style="margin:6px 0 0 0;">Dasbor Pelayanan & Kinerja Desa</h2>
+          <span id="badgeRoleDesa" style="font-size: 11px; color: #34d399; font-weight: bold;">● PERANGKAT DESA TERAUTENTIKASI</span>
+          <div id="labelEmailAktif" style="font-size: 12px; color: #94a3b8;"></div>
         </div>
-        <button class="btn btn-danger" onclick="logoutDesa()">Keluar (Logout)</button>
+        <button class="btn btn-abu" onclick="logoutDesa()">Keluar</button>
       </div>
 
-      <div class="sub-tabs">
+      <!-- SUB MENU DASBOR -->
+      <div class="sub-nav">
         <button class="sub-btn aktif" id="sub-btn-surat" onclick="pilihSubTab('surat')">Pelayanan Surat Warga</button>
-        <button class="sub-btn" id="sub-btn-kinerja-input" onclick="pilihSubTab('kinerja-input')">Input Laporan Kinerja</button>
-        <button class="sub-btn" id="sub-btn-kinerja-rekap" style="display:none;" onclick="pilihSubTab('kinerja-rekap')">Rekap Kinerja (Kades & Admin)</button>
-        <button class="sub-btn" id="sub-btn-info-admin" style="display:none;" onclick="pilihSubTab('info-admin')">Posting Info Desa</button>
+        <button class="sub-btn" id="sub-btn-input-kinerja" onclick="pilihSubTab('input-kinerja')">Input Kinerja Harian</button>
+        <button class="sub-btn" id="sub-btn-rekap-kinerja" style="display: none;" onclick="pilihSubTab('rekap-kinerja')">Rekap Kinerja (Kades & Admin)</button>
+        <button class="sub-btn" id="sub-btn-posting-info" style="display: none;" onclick="pilihSubTab('posting-info')">Posting Info Desa</button>
       </div>
 
-      <!-- SUB-TAB A: PELAYANAN SURAT -->
-      <div id="sub-surat">
-        <button class="btn btn-primary btn-sm" onclick="exportRegisterExcel()">Download Buku Register (.CSV)</button>
-        <table>
-          <thead>
-            <tr><th>Tiket & Wilayah</th><th>Pemohon</th><th>Surat & Keperluan</th><th>Status</th><th>Aksi</th></tr>
-          </thead>
-          <tbody id="tabelSuratBody"></tbody>
-        </table>
+      <!-- SUB 1: PELAYANAN SURAT -->
+      <div id="sub-view-surat">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h3 style="margin: 0;">Daftar Permohonan Surat Warga</h3>
+          <button class="btn btn-hijau" style="width: auto; margin: 0; padding: 7px 12px; font-size: 12px;" onclick="exportRegisterExcel()">Export Excel</button>
+        </div>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Tiket & Dusun</th>
+                <th>Pemohon</th>
+                <th>Surat & Keperluan</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tabelSuratBody"></tbody>
+          </table>
+        </div>
       </div>
 
-      <!-- SUB-TAB B: INPUT LAPORAN KINERJA (SEMUA PERANGKAT) -->
-      <div id="sub-kinerja-input" style="display:none;">
-        <h3>Input Laporan Kinerja Harian Perangkat</h3>
-        <p style="font-size:13px; color:#94a3b8;">Laporan yang dikirim hanya dapat dilihat oleh Kepala Desa dan Admin Utama.</p>
+      <!-- SUB 2: INPUT KINERJA HARIAN -->
+      <div id="sub-view-input-kinerja" style="display: none;">
+        <h3 style="margin-top: 0;">Input Laporan Kinerja Harian Perangkat Desa</h3>
+        <p style="font-size: 12px; color: #94a3b8;">Laporan kinerja yang dikirim akan langsung tercatat untuk evaluasi Kepala Desa dan Admin.</p>
+
         <label>Nama & Jabatan Perangkat *</label>
         <select id="pilihPerangkatKinerja">
-          <option value="PRASTYO EKO CAHYONO|Sekretaris Desa (Sekdes)">PRASTYO EKO CAHYONO — Sekretaris Desa (Sekdes)</option>
-          <option value="HENDRO WIBOWO|Kaur Keuangan">HENDRO WIBOWO — Kaur Keuangan</option>
-          <option value="YENI MARGIANTI|Kaur Perencanaan">YENI MARGIANTI — Kaur Perencanaan</option>
-          <option value="BUDI ASWIN|Kasi Kesra & Pelayanan / Plt. Kaur TU">BUDI ASWIN — Kasi Kesra & Pelayanan / Plt. Kaur TU</option>
-          <option value="SUHADI|Kasi Pemerintahan">SUHADI — Kasi Pemerintahan</option>
-          <option value="GHATUT CAHYO BARUNO|Kamituwo Sukorejo">GHATUT CAHYO BARUNO — Kamituwo Sukorejo</option>
-          <option value="CATUR PRASAKTIONO|Kamituwo Menggung">CATUR PRASAKTIONO — Kamituwo Menggung</option>
-          <option value="KUSWANTO|Kamituwo Kedungpring">KUSWANTO — Kamituwo Kedungpring</option>
-          <option value="DHADIN PIFTRA JUANA|Kamituwo Pandansari / Plt. Bangasri">DHADIN PIFTRA JUANA — Kamituwo Pandansari / Plt. Bangasri</option>
-          <option value="ADI SUTIONO|Kamituwo Kaligunting">ADI SUTIONO — Kamituwo Kaligunting</option>
+          <option value="PRASTYO EKO CAHYONO|Sekretaris Desa (Sekdes)">PRASTYO EKO CAHYONO - Sekretaris Desa (Sekdes)</option>
+          <option value="HENDRO WIBOWO|Kaur Keuangan">HENDRO WIBOWO - Kaur Keuangan</option>
+          <option value="YENI MARGIANTI|Kaur Perencanaan">YENI MARGIANTI - Kaur Perencanaan</option>
+          <option value="SUHADI|Kasi Pemerintahan">SUHADI - Kasi Pemerintahan</option>
+          <option value="BUDI ASWIN|Kasi Kesra & Pelayanan / Plt. Kaur TU">BUDI ASWIN - Kasi Kesra & Pelayanan / Plt. Kaur TU</option>
+          <option value="GHATUT CAHYO BARUNO|Kamituwo Sukorejo">GHATUT CAHYO BARUNO - Kamituwo Sukorejo</option>
+          <option value="CATUR PRASAKTIONO|Kamituwo Menggung">CATUR PRASAKTIONO - Kamituwo Menggung</option>
+          <option value="KUSWANTO|Kamituwo Kedungpring">KUSWANTO - Kamituwo Kedungpring</option>
+          <option value="DHADIN PIFTRA JUANA|Kamituwo Pandansari / Plt. Bangasri">DHADIN PIFTRA JUANA - Kamituwo Pandansari / Plt. Bangasri</option>
+          <option value="ADI SUTIONO|Kamituwo Kaligunting">ADI SUTIONO - Kamituwo Kaligunting</option>
         </select>
+
         <label>Tanggal Kegiatan *</label>
-        <input type="date" id="tglKinerja">
+        <input type="date" id="tglKegiatan">
+
         <label>Uraian Kegiatan / Hasil Kerja *</label>
-        <textarea id="uraianKinerja" rows="4" placeholder="Tuliskan kegiatan pelayanan, rapat, atau tugas lapangan hari ini..."></textarea>
-        <button class="btn btn-success" id="btnKirimKinerja" onclick="kirimLaporanKinerja()">Kirim Laporan Kinerja</button>
+        <textarea id="uraianKegiatan" rows="4" placeholder="Tuliskan rincian kegiatan pelayanan, monitoring wilayah dusun, atau tugas administrasi hari ini..."></textarea>
+
+        <button class="btn btn-hijau" id="btnKirimKinerja" onclick="kirimLaporanKinerja()">Kirim Laporan Kinerja</button>
       </div>
 
-      <!-- SUB-TAB C: REKAP KINERJA (KHUSUS KADES & ADMIN) -->
-      <div id="sub-kinerja-rekap" style="display:none;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h3>Rekap Laporan Kinerja Perangkat Desa</h3>
-          <button class="btn btn-primary btn-sm" onclick="exportKinerjaExcel()">Export Rekap (.CSV)</button>
+      <!-- SUB 3: REKAP KINERJA (KHUSUS KADES & ADMIN) -->
+      <div id="sub-view-rekap-kinerja" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h3 style="margin: 0;">Rekapitulasi Kinerja Perangkat Desa</h3>
+          <button class="btn btn-hijau" style="width: auto; margin: 0; padding: 7px 12px; font-size: 12px;" onclick="exportKinerjaExcel()">Download Rekap Excel</button>
         </div>
-        <table>
-          <thead>
-            <tr><th>Tanggal</th><th>Perangkat & Jabatan</th><th>Uraian Kegiatan</th><th>Aksi</th></tr>
-          </thead>
-          <tbody id="tabelKinerjaBody"></tbody>
-        </table>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Nama & Jabatan</th>
+                <th>Uraian Kegiatan</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tabelKinerjaBody"></tbody>
+          </table>
+        </div>
       </div>
 
-      <!-- SUB-TAB D: POSTING INFO DESA (KHUSUS KADES & ADMIN) -->
-      <div id="sub-info-admin" style="display:none;">
-        <h3>Terbitkan Pengumuman / Berita Desa Terbaru</h3>
-        <label>Kategori</label>
-        <select id="kategoriInfo">
+      <!-- SUB 4: POSTING INFO DESA (KHUSUS KADES & ADMIN) -->
+      <div id="sub-view-posting-info" style="display: none;">
+        <h3 style="margin-top: 0;">Terbitkan Informasi / Pengumuman Desa Baru</h3>
+        <label>Kategori Informasi *</label>
+        <select id="katInfo">
           <option value="Pengumuman Resmi">Pengumuman Resmi</option>
           <option value="Kegiatan Desa">Kegiatan Desa</option>
           <option value="Bantuan Sosial">Bantuan Sosial</option>
-          <option value="Pembangunan & TKD">Pembangunan & TKD</option>
+          <option value="Lelang TKD / Aset">Lelang TKD / Aset</option>
         </select>
+
         <label>Judul Informasi *</label>
         <input type="text" id="judulInfo" placeholder="Contoh: Jadwal Penyaluran Bantuan Pangan Desa Sukorejo">
-        <label>Isi Informasi *</label>
-        <textarea id="isiInfo" rows="4" placeholder="Tulis rincian pengumuman untuk warga..."></textarea>
-        <button class="btn btn-success" onclick="postingInfoDesa()">Terbitkan ke Halaman Depan</button>
-        <h3 style="margin-top:20px;">Daftar Informasi Terbit</h3>
+
+        <label>Isi Pengumuman / Berita *</label>
+        <textarea id="isiInfo" rows="4" placeholder="Tuliskan detail waktu, tempat, persyaratan, dan informasi lengkap untuk warga..."></textarea>
+
+        <button class="btn btn-biru" id="btnPostingInfo" onclick="postingInfoDesa()">Terbitkan ke Papan Info Desa</button>
+
+        <h3>Daftar Informasi yang Sedang Tayang</h3>
         <div id="listInfoAdmin"></div>
       </div>
     </div>
   </div>
-
 </div>
 
 <script>
@@ -306,83 +501,146 @@
   const EMAIL_PIMPINAN = ["adminpelayanan@desa.sukorejo.id", "kades@desa.sukorejo.id"];
 
   let tokenDesa = localStorage.getItem("tokenDesaSukorejo") || "";
-  let emailLoginDesa = localStorage.getItem("emailDesaSukorejo") || "";
+  let emailAktif = localStorage.getItem("emailDesaSukorejo") || "";
   let listSurat = [];
   let listKinerja = [];
 
   function pilihTab(nama) {
-    ["profil", "ajukan", "status", "admin"].forEach(function(t) {
-      document.getElementById("tab-" + t).style.display = (t === nama) ? "block" : "none";
-      document.getElementById("btn-tab-" + t).className = (t === nama) ? "tab-btn aktif" : "tab-btn";
+    const daftarTab = ["profil", "info", "ajukan", "status", "admin"];
+    daftarTab.forEach(function(t) {
+      document.getElementById("view-" + t).style.display = (t === nama) ? "block" : "none";
+      document.getElementById("btn-tab-" + t).classList.toggle("aktif", t === nama);
     });
-    if (nama === "profil") muatInfoDesa();
+    if (nama === "info") muatInfoDesa();
     if (nama === "admin") cekLoginDesa();
   }
 
   function pilihSubTab(sub) {
-    ["surat", "kinerja-input", "kinerja-rekap", "info-admin"].forEach(function(s) {
-      document.getElementById("sub-" + s).style.display = (s === sub) ? "block" : "none";
-      document.getElementById("sub-btn-" + s).className = (s === sub) ? "sub-btn aktif" : "sub-btn";
+    const daftarSub = ["surat", "input-kinerja", "rekap-kinerja", "posting-info"];
+    daftarSub.forEach(function(s) {
+      document.getElementById("sub-view-" + s).style.display = (s === sub) ? "block" : "none";
+      document.getElementById("sub-btn-" + s).classList.toggle("aktif", s === sub);
     });
     if (sub === "surat") muatDaftarSurat();
-    if (sub === "kinerja-rekap") muatRekapKinerja();
-    if (sub === "info-admin") muatInfoDesaAdmin();
+    if (sub === "rekap-kinerja") muatRekapKinerja();
+    if (sub === "posting-info") muatInfoDesa();
   }
 
   async function muatInfoDesa() {
-    let wadah = document.getElementById("wadahInfoDesa");
+    const wadahWarga = document.getElementById("wadahBeritaWarga");
+    const wadahAdmin = document.getElementById("listInfoAdmin");
     try {
-      let res = await fetch(BASE_URL + "/rest/v1/info_desa?select=*&order=id.desc", {
+      const res = await fetch(BASE_URL + "/rest/v1/info_desa?select=*&order=id.desc", {
         headers: { "apikey": API_KEY }
       });
-      let data = await res.json();
-      if (!Array.isArray(data) || data.length === 0) {
-        wadah.innerHTML = "<div class='info-box'>Belum ada pengumuman terbaru. Pelayanan administrasi Balai Desa Sukorejo buka setiap hari kerja pukul 08.00 – 14.00 WIB.</div>";
+      const data = await res.json();
+      if (!Array.isArray(data)) {
+        wadahWarga.innerHTML = "<p style='color:#94a3b8;'>Belum ada informasi terbaru.</p>";
         return;
       }
-      wadah.innerHTML = "";
+      if (data.length === 0) {
+        wadahWarga.innerHTML = "<p style='color:#94a3b8; text-align:center;'>Belum ada pengumuman yang diterbitkan.</p>";
+        if (wadahAdmin) wadahAdmin.innerHTML = "<p style='color:#94a3b8;'>Belum ada postingan.</p>";
+        return;
+      }
+      let htmlWarga = "";
+      let htmlAdmin = "";
       data.forEach(function(item) {
-        let tgl = item.created_at ? new Date(item.created_at).toLocaleDateString("id-ID") : "";
-        wadah.innerHTML +=
-          "<div class='info-box' style='margin-bottom:10px;'>" +
-            "<span class='badge'>" + item.kategori + "</span> <small style='color:#94a3b8;'>" + tgl + "</small>" +
-            "<h4 style='margin:8px 0 4px 0; color:#f8fafc;'>" + item.judul + "</h4>" +
-            "<p style='margin:0; font-size:13px; line-height:1.6; color:#cbd5e1;'>" + item.isi + "</p>" +
+        const tgl = item.created_at ? new Date(item.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) : "";
+        htmlWarga +=
+          "<div class='berita-item'>" +
+            "<span class='tag-kat'>" + item.kategori + "</span>" +
+            "<small style='color:#94a3b8; margin-left:8px;'>" + tgl + "</small>" +
+            "<h4 style='margin:6px 0; color:#ffffff; font-size:16px;'>" + item.judul + "</h4>" +
+            "<p style='margin:0; font-size:13px; color:#cbd5e1; line-height:1.6; white-space:pre-line;'>" + item.isi + "</p>" +
+          "</div>";
+
+        htmlAdmin +=
+          "<div class='berita-item' style='display:flex; justify-content:space-between; align-items:center; gap:10px;'>" +
+            "<div><strong>" + item.judul + "</strong><br><small style='color:#94a3b8;'>" + item.kategori + " - " + tgl + "</small></div>" +
+            "<button class='btn btn-merah' onclick='hapusInfoDesa(" + item.id + ")'>Hapus</button>" +
           "</div>";
       });
+      wadahWarga.innerHTML = htmlWarga;
+      if (wadahAdmin) wadahAdmin.innerHTML = htmlAdmin;
     } catch (e) {
-      wadah.innerHTML = "<div class='info-box'>Pelayanan Administrasi Desa Sukorejo siap melayani warga secara online.</div>";
+      wadahWarga.innerHTML = "<p style='color:#fca5a5;'>Gagal memuat info desa.</p>";
     }
   }
 
+  async function postingInfoDesa() {
+    const kat = document.getElementById("katInfo").value;
+    const judul = document.getElementById("judulInfo").value.trim();
+    const isi = document.getElementById("isiInfo").value.trim();
+    if (!judul || !isi) { alert("Isi judul dan isi pengumuman terlebih dahulu!"); return; }
+
+    const btn = document.getElementById("btnPostingInfo");
+    btn.innerText = "Menerbitkan...";
+    btn.disabled = true;
+
+    try {
+      const res = await fetch(BASE_URL + "/rest/v1/info_desa", {
+        method: "POST",
+        headers: {
+          "apikey": API_KEY,
+          "Authorization": "Bearer " + tokenDesa,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ kategori: kat, judul: judul, isi: isi })
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.message || "Gagal menerbitkan info");
+      }
+      document.getElementById("judulInfo").value = "";
+      document.getElementById("isiInfo").value = "";
+      alert("Informasi berhasil diterbitkan ke Papan Info Desa!");
+      muatInfoDesa();
+    } catch (e) {
+      alert("Error: " + e.message);
+    } finally {
+      btn.innerText = "Terbitkan ke Papan Info Desa";
+      btn.disabled = false;
+    }
+  }
+
+  async function hapusInfoDesa(id) {
+    if (!confirm("Hapus pengumuman ini?")) return;
+    await fetch(BASE_URL + "/rest/v1/info_desa?id=eq." + id, {
+      method: "DELETE",
+      headers: { "apikey": API_KEY, "Authorization": "Bearer " + tokenDesa }
+    });
+    muatInfoDesa();
+  }
+
   async function kirimPermohonan() {
-    let nama = document.getElementById("namaWarga").value.trim();
-    let nik = document.getElementById("nikWarga").value.trim();
-    let dusun = document.getElementById("pilihDusun").value;
-    let rtrw = document.getElementById("rtRwWarga").value.trim();
-    let wa = document.getElementById("waWarga").value.trim();
-    let jenis = document.getElementById("jenisSurat").value;
-    let perlu = document.getElementById("keperluanWarga").value.trim();
+    const nama = document.getElementById("namaWarga").value.trim();
+    const nik = document.getElementById("nikWarga").value.trim();
+    const dusun = document.getElementById("pilihDusun").value;
+    const rtrw = document.getElementById("rtRwWarga").value.trim();
+    const wa = document.getElementById("waWarga").value.trim();
+    const jenis = document.getElementById("jenisSurat").value;
+    const perlu = document.getElementById("keperluanWarga").value.trim();
 
     if (!nama || !nik || !rtrw || !wa || !perlu) {
       alert("Mohon lengkapi semua kolom bertanda bintang (*)!");
       return;
     }
 
-    let kodeTiket = "SKR-" + Math.floor(1000 + Math.random() * 9000);
-    let btn = document.getElementById("btnKirimSurat");
-    btn.innerText = "Mengirim Permohonan...";
+    const kodeTiket = "SKR-" + Math.floor(1000 + Math.random() * 9000);
+    const btn = document.getElementById("btnKirimSurat");
+    btn.innerText = "Mengirim Data...";
     btn.disabled = true;
 
     try {
-      let res = await fetch(BASE_URL + "/rest/v1/permohonan_surat", {
+      const res = await fetch(BASE_URL + "/rest/v1/permohonan_surat", {
         method: "POST",
         headers: { "apikey": API_KEY, "Content-Type": "application/json" },
         body: JSON.stringify({
           kode_tiket: kodeTiket,
           nama_warga: nama,
           nik: nik,
-          dusun_rt: dusun + " - " + rtrw,
+          dusun_rt: dusun + " " + rtrw,
           no_wa: wa,
           jenis_surat: jenis,
           keperluan: perlu,
@@ -390,7 +648,7 @@
         })
       });
       if (!res.ok) {
-        let err = await res.json();
+        const err = await res.json();
         throw new Error(err.message || "Gagal mengirim permohonan");
       }
       document.getElementById("hasilTiketBox").style.display = "block";
@@ -409,29 +667,30 @@
   }
 
   async function cekStatusTiket() {
-    let kode = document.getElementById("inputCekTiket").value.trim().toUpperCase();
-    let box = document.getElementById("hasilCekBox");
+    const kode = document.getElementById("inputCekTiket").value.trim().toUpperCase();
+    const box = document.getElementById("hasilCekBox");
     if (!kode) { alert("Masukkan Kode Tiket Anda!"); return; }
+
     box.style.display = "block";
-    box.innerHTML = "Memeriksa status tiket...";
+    box.innerHTML = "Mencari data tiket...";
 
     try {
-      let res = await fetch(BASE_URL + "/rest/v1/permohonan_surat?kode_tiket=eq." + kode + "&select=*", {
+      const res = await fetch(BASE_URL + "/rest/v1/permohonan_surat?kode_tiket=eq." + kode + "&select=*", {
         headers: { "apikey": API_KEY }
       });
-      let data = await res.json();
+      const data = await res.json();
       if (!Array.isArray(data) || data.length === 0) {
-        box.innerHTML = "<span style='color:#fca5a5;'>Kode Tiket <b>" + kode + "</b> tidak ditemukan.</span>";
+        box.innerHTML = "<span style='color:#fca5a5;'>Kode Tiket <b>" + kode + "</b> tidak ditemukan. Pastikan penulisan benar.</span>";
       } else {
-        let s = data[0];
+        const s = data[0];
         box.innerHTML =
-          "<b>Nama Pemohon:</b> " + s.nama_warga + "<br>" +
-          "<b>Wilayah:</b> " + s.dusun_rt + "<br>" +
-          "<b>Jenis Surat:</b> " + s.jenis_surat + "<br>" +
-          "<b>Status Terkini:</b> <span style='color:#34d399; font-weight:bold;'>" + s.status + "</span>";
+          "<strong>Nama Pemohon:</strong> " + s.nama_warga + "<br>" +
+          "<strong>Wilayah:</strong> " + s.dusun_rt + "<br>" +
+          "<strong>Jenis Surat:</strong> " + s.jenis_surat + "<br>" +
+          "<strong>Status Terkini:</strong> <span style='color:#34d399; font-weight:bold;'>" + s.status + "</span>";
       }
     } catch (e) {
-      box.innerHTML = "<span style='color:#fca5a5;'>Error: " + e.message + "</span>";
+      box.innerHTML = "<span style='color:#fca5a5;'>Gagal mengecek status: " + e.message + "</span>";
     }
   }
 
@@ -439,10 +698,13 @@
     if (tokenDesa !== "") {
       document.getElementById("boxLoginDesa").style.display = "none";
       document.getElementById("boxDasborDesa").style.display = "block";
-      let isPimpinan = EMAIL_PIMPINAN.includes(emailLoginDesa.toLowerCase());
-      document.getElementById("badgeRoleDesa").innerText = isPimpinan ? "AKSES PIMPINAN (KADES / ADMIN)" : "AKSES PERANGKAT DESA";
-      document.getElementById("sub-btn-kinerja-rekap").style.display = isPimpinan ? "inline-block" : "none";
-      document.getElementById("sub-btn-info-admin").style.display = isPimpinan ? "inline-block" : "none";
+      document.getElementById("labelEmailAktif").innerText = emailAktif;
+
+      const isPimpinan = EMAIL_PIMPINAN.includes(emailAktif.toLowerCase());
+      document.getElementById("sub-btn-rekap-kinerja").style.display = isPimpinan ? "inline-block" : "none";
+      document.getElementById("sub-btn-posting-info").style.display = isPimpinan ? "inline-block" : "none";
+      document.getElementById("badgeRoleDesa").innerText = isPimpinan ? "● KEPALA DESA / ADMIN UTAMA" : "● PERANGKAT DESA TERAUTENTIKASI";
+
       pilihSubTab("surat");
     } else {
       document.getElementById("boxLoginDesa").style.display = "block";
@@ -451,69 +713,76 @@
   }
 
   async function loginDesa() {
-    let email = document.getElementById("emailDesa").value.trim();
-    let pass = document.getElementById("passDesa").value;
-    let pesan = document.getElementById("pesanLoginDesa");
-    let btn = document.getElementById("btnLoginDesa");
+    const email = document.getElementById("emailDesa").value.trim();
+    const pass = document.getElementById("passDesa").value;
+    const pesan = document.getElementById("pesanLoginDesa");
+    const btn = document.getElementById("btnLoginDesa");
+
     btn.innerText = "Memeriksa...";
     btn.disabled = true;
     pesan.innerText = "";
 
     try {
-      let res = await fetch(BASE_URL + "/auth/v1/token?grant_type=password", {
+      const res = await fetch(BASE_URL + "/auth/v1/token?grant_type=password", {
         method: "POST",
         headers: { "apikey": API_KEY, "Content-Type": "application/json" },
         body: JSON.stringify({ email: email, password: pass })
       });
-      let data = await res.json();
+      const data = await res.json();
       if (!res.ok) throw new Error(data.error_description || data.msg || "Email atau password salah!");
 
       tokenDesa = data.access_token;
-      emailLoginDesa = email;
+      emailAktif = email;
       localStorage.setItem("tokenDesaSukorejo", tokenDesa);
-      localStorage.setItem("emailDesaSukorejo", emailLoginDesa);
+      localStorage.setItem("emailDesaSukorejo", emailAktif);
       cekLoginDesa();
     } catch (e) {
       pesan.innerText = "Gagal Login: " + e.message;
     } finally {
-      btn.innerText = "Masuk Dasbor Desa";
+      btn.innerText = "Masuk ke Dasbor";
       btn.disabled = false;
     }
   }
 
   function logoutDesa() {
     tokenDesa = "";
-    emailLoginDesa = "";
+    emailAktif = "";
     localStorage.removeItem("tokenDesaSukorejo");
     localStorage.removeItem("emailDesaSukorejo");
     cekLoginDesa();
   }
 
   async function muatDaftarSurat() {
+    const tbody = document.getElementById("tabelSuratBody");
     try {
-      let res = await fetch(BASE_URL + "/rest/v1/permohonan_surat?select=*&order=id.desc", {
+      const res = await fetch(BASE_URL + "/rest/v1/permohonan_surat?select=*&order=id.desc", {
         headers: { "apikey": API_KEY, "Authorization": "Bearer " + tokenDesa }
       });
       if (res.status === 401) { logoutDesa(); return; }
-      let data = await res.json();
-      if (!Array.isArray(data)) { alert("Info: " + (data.message || "Gagal memuat data")); return; }
+      const data = await res.json();
+      if (!Array.isArray(data)) {
+        tbody.innerHTML = "<tr><td colspan='5'>Info: " + (data.message || "Gagal memuat data") + "</td></tr>";
+        return;
+      }
       listSurat = data;
-      let tbody = document.getElementById("tabelSuratBody");
       tbody.innerHTML = "";
+
       if (data.length === 0) {
         tbody.innerHTML = "<tr><td colspan='5' style='text-align:center;'>Belum ada pengajuan surat masuk.</td></tr>";
         return;
       }
+
       data.forEach(function(item) {
-        let waClean = item.no_wa.replace(/^0/, "62").replace(/[^0-9]/g, "");
-        let pesanWA = encodeURIComponent("Halo Bapak/Ibu " + item.nama_warga + ", permohonan " + item.jenis_surat + " (Tiket: " + item.kode_tiket + ") statusnya: " + item.status + ". Pemdes Sukorejo.");
+        const waClean = (item.no_wa || "").replace(/^0/, "62").replace(/[^0-9]/g, "");
+        const pesanWA = encodeURIComponent("Halo Bapak/Ibu " + item.nama_warga + ", permohonan " + item.jenis_surat + " (Tiket: " + item.kode_tiket + ") statusnya saat ini: " + item.status + ". Terima kasih - Pemdes Sukorejo.");
+
         tbody.innerHTML +=
           "<tr>" +
-            "<td><b>" + item.kode_tiket + "</b><br><small>" + item.dusun_rt + "</small></td>" +
-            "<td>" + item.nama_warga + "<br><small>NIK: " + item.nik + "</small></td>" +
-            "<td>" + item.jenis_surat + "<br><small>" + item.keperluan + "</small></td>" +
+            "<td><strong>" + item.kode_tiket + "</strong><br><small style='color:#94a3b8;'>" + item.dusun_rt + "</small></td>" +
+            "<td>" + item.nama_warga + "<br><small style='color:#94a3b8;'>NIK: " + item.nik + "</small></td>" +
+            "<td>" + item.jenis_surat + "<br><small style='color:#94a3b8;'>" + item.keperluan + "</small></td>" +
             "<td>" +
-              "<select onchange='ubahStatus(" + item.id + ", this.value)' style='padding:5px; font-size:12px;'>" +
+              "<select onchange='ubahStatus(" + item.id + ", this.value)' style='padding:6px; font-size:12px;'>" +
                 "<option value='Menunggu Verifikasi'" + (item.status === "Menunggu Verifikasi" ? " selected" : "") + ">Menunggu Verifikasi</option>" +
                 "<option value='Sedang Diproses'" + (item.status === "Sedang Diproses" ? " selected" : "") + ">Sedang Diproses</option>" +
                 "<option value='Selesai & Siap Diambil'" + (item.status === "Selesai & Siap Diambil" ? " selected" : "") + ">Selesai & Siap Diambil</option>" +
@@ -526,7 +795,7 @@
           "</tr>";
       });
     } catch (e) {
-      alert("Error: " + e.message);
+      tbody.innerHTML = "<tr><td colspan='5'>Gagal memuat data: " + e.message + "</td></tr>";
     }
   }
 
@@ -544,22 +813,22 @@
   }
 
   function cetakSurat(id) {
-    let s = listSurat.find(function(x) { return x.id === id; });
+    const s = listSurat.find(function(x) { return x.id === id; });
     if (!s) return;
-    let win = window.open("", "_blank");
+    const win = window.open("", "_blank");
     win.document.write(
       "<html><head><title>Cetak Surat - " + s.kode_tiket + "</title></head>" +
       "<body style='font-family:Times New Roman,serif; padding:40px; line-height:1.6;'>" +
       "<div style='text-align:center; border-bottom:3px double black; padding-bottom:10px;'>" +
       "<h3 style='margin:0;'>PEMERINTAH KABUPATEN MADIUN<br>KECAMATAN SARADAN<br>DESA SUKOREJO</h3>" +
-      "<p style='margin:4px 0 0 0; font-size:13px;'>Alamat: Jl. Raya Desa Sukorejo, Kec. Saradan, Kab. Madiun 63155</p></div>" +
+      "<p style='margin:4px 0 0 0; font-size:13px;'>Alamat: Jl. Raya Desa Sukorejo, Kec. Saradan, Kab. Madiun (Kode Pos 63155)</p></div>" +
       "<h4 style='text-align:center; text-decoration:underline; margin-top:25px;'>" + s.jenis_surat.toUpperCase() + "</h4>" +
       "<p style='text-align:center; margin-top:-10px;'>Nomor Register: " + s.kode_tiket + "</p>" +
       "<p>Yang bertanda tangan di bawah ini Kepala Desa Sukorejo, Kecamatan Saradan, Kabupaten Madiun, menerangkan dengan sebenarnya bahwa:</p>" +
       "<table style='margin-left:20px; margin-bottom:15px;'>" +
       "<tr><td width='160'>Nama Lengkap</td><td>: <b>" + s.nama_warga + "</b></td></tr>" +
       "<tr><td>NIK</td><td>: " + s.nik + "</td></tr>" +
-      "<tr><td>Alamat / Wilayah</td><td>: " + s.dusun_rt + ", Desa Sukorejo</td></tr>" +
+      "<tr><td>Alamat / Dusun</td><td>: " + s.dusun_rt + ", Desa Sukorejo</td></tr>" +
       "<tr><td>Keperluan</td><td>: " + s.keperluan + "</td></tr>" +
       "</table>" +
       "<p>Demikian surat keterangan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.</p>" +
@@ -573,30 +842,31 @@
 
   function exportRegisterExcel() {
     if (listSurat.length === 0) { alert("Belum ada data surat!"); return; }
-    let csv = "No;Kode Tiket;Nama Warga;NIK;Wilayah;No WA;Jenis Surat;Keperluan;Status
+    let csv = "No;Kode Tiket;Nama Warga;NIK;Dusun/RT;No WA;Jenis Surat;Keperluan;Status
 ";
     listSurat.forEach(function(s, i) {
       csv += (i + 1) + ";" + s.kode_tiket + ';"' + s.nama_warga + '";'' + s.nik + ';"' + s.dusun_rt + '";'' + s.no_wa + ';"' + s.jenis_surat + '";"' + s.keperluan + '";' + s.status + "
 ";
     });
-    let a = document.createElement("a");
+    const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
     a.download = "Buku_Register_Surat_Desa_Sukorejo.csv";
     a.click();
   }
 
   async function kirimLaporanKinerja() {
-    let gabungan = document.getElementById("pilihPerangkatKinerja").value.split("|");
-    let tgl = document.getElementById("tglKinerja").value;
-    let uraian = document.getElementById("uraianKinerja").value.trim();
-    if (!tgl || !uraian) { alert("Isi tanggal dan uraian kegiatan!"); return; }
+    const perangkatVal = document.getElementById("pilihPerangkatKinerja").value.split("|");
+    const tgl = document.getElementById("tglKegiatan").value;
+    const uraian = document.getElementById("uraianKegiatan").value.trim();
 
-    let btn = document.getElementById("btnKirimKinerja");
+    if (!tgl || !uraian) { alert("Isi tanggal dan uraian kegiatan terlebih dahulu!"); return; }
+
+    const btn = document.getElementById("btnKirimKinerja");
     btn.innerText = "Mengirim Laporan...";
     btn.disabled = true;
 
     try {
-      let res = await fetch(BASE_URL + "/rest/v1/laporan_kinerja", {
+      const res = await fetch(BASE_URL + "/rest/v1/laporan_kinerja", {
         method: "POST",
         headers: {
           "apikey": API_KEY,
@@ -604,16 +874,19 @@
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          email_perangkat: emailLoginDesa,
-          nama_perangkat: gabungan[0],
-          jabatan: gabungan[1],
+          email_perangkat: emailAktif,
+          nama_perangkat: perangkatVal[0],
+          jabatan: perangkatVal[1],
           tanggal_kegiatan: tgl,
           uraian_kegiatan: uraian
         })
       });
-      if (!res.ok) throw new Error("Gagal mengirim laporan kinerja");
-      alert("Laporan kinerja harian berhasil dikirim ke Kepala Desa!");
-      document.getElementById("uraianKinerja").value = "";
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.message || "Gagal mengirim laporan kinerja");
+      }
+      document.getElementById("uraianKegiatan").value = "";
+      alert("Laporan kinerja harian berhasil dikirim!");
     } catch (e) {
       alert("Error: " + e.message);
     } finally {
@@ -623,34 +896,38 @@
   }
 
   async function muatRekapKinerja() {
+    const tbody = document.getElementById("tabelKinerjaBody");
     try {
-      let res = await fetch(BASE_URL + "/rest/v1/laporan_kinerja?select=*&order=id.desc", {
+      const res = await fetch(BASE_URL + "/rest/v1/laporan_kinerja?select=*&order=id.desc", {
         headers: { "apikey": API_KEY, "Authorization": "Bearer " + tokenDesa }
       });
-      let data = await res.json();
-      if (!Array.isArray(data)) return;
+      const data = await res.json();
+      if (!Array.isArray(data)) {
+        tbody.innerHTML = "<tr><td colspan='4'>Akses ditolak atau tabel belum dibuat.</td></tr>";
+        return;
+      }
       listKinerja = data;
-      let tbody = document.getElementById("tabelKinerjaBody");
       tbody.innerHTML = "";
       if (data.length === 0) {
-        tbody.innerHTML = "<tr><td colspan='4' style='text-align:center;'>Belum ada laporan kinerja masuk.</td></tr>";
+        tbody.innerHTML = "<tr><td colspan='4' style='text-align:center;'>Belum ada laporan kinerja yang masuk.</td></tr>";
         return;
       }
       data.forEach(function(k) {
         tbody.innerHTML +=
           "<tr>" +
             "<td>" + k.tanggal_kegiatan + "</td>" +
-            "<td><b>" + k.nama_perangkat + "</b><br><small>" + k.jabatan + "</small></td>" +
-            "<td>" + k.uraian_kegiatan + "</td>" +
-            "<td><button class='btn btn-danger' onclick='hapusKinerja(" + k.id + ")'>Hapus</button></td>" +
+            "<td><strong>" + k.nama_perangkat + "</strong><br><small style='color:#94a3b8;'>" + k.jabatan + "</small></td>" +
+            "<td style='white-space:pre-line;'>" + k.uraian_kegiatan + "</td>" +
+            "<td><button class='btn btn-merah' onclick='hapusKinerja(" + k.id + ")'>Hapus</button></td>" +
           "</tr>";
       });
     } catch (e) {
-      alert(e.message);
+      tbody.innerHTML = "<tr><td colspan='4'>Gagal memuat rekap kinerja.</td></tr>";
     }
   }
 
   async function hapusKinerja(id) {
+    if (!confirm("Hapus catatan kinerja ini?")) return;
     await fetch(BASE_URL + "/rest/v1/laporan_kinerja?id=eq." + id, {
       method: "DELETE",
       headers: { "apikey": API_KEY, "Authorization": "Bearer " + tokenDesa }
@@ -660,67 +937,18 @@
 
   function exportKinerjaExcel() {
     if (listKinerja.length === 0) { alert("Belum ada data kinerja!"); return; }
-    let csv = "No;Tanggal;Nama Perangkat;Jabatan;Uraian Kegiatan
+    let csv = "No;Tanggal;Nama Perangkat;Jabatan;Email Akun;Uraian Kegiatan
 ";
     listKinerja.forEach(function(k, i) {
-      csv += (i + 1) + ";" + k.tanggal_kegiatan + ';"' + k.nama_perangkat + '";"' + k.jabatan + '";"' + k.uraian_kegiatan + '"
+      csv += (i + 1) + ";" + k.tanggal_kegiatan + ';"' + k.nama_perangkat + '";"' + k.jabatan + '";' + k.email_perangkat + ';"' + (k.uraian_kegiatan || "").replace(/
+/g, " ") + '"
 ';
     });
-    let a = document.createElement("a");
+    const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
     a.download = "Rekap_Kinerja_Perangkat_Desa_Sukorejo.csv";
     a.click();
   }
-
-  async function postingInfoDesa() {
-    let kat = document.getElementById("kategoriInfo").value;
-    let judul = document.getElementById("judulInfo").value.trim();
-    let isi = document.getElementById("isiInfo").value.trim();
-    if (!judul || !isi) { alert("Isi judul dan rincian pengumuman!"); return; }
-
-    let res = await fetch(BASE_URL + "/rest/v1/info_desa", {
-      method: "POST",
-      headers: {
-        "apikey": API_KEY,
-        "Authorization": "Bearer " + tokenDesa,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ kategori: kat, judul: judul, isi: isi })
-    });
-    if (res.ok) {
-      alert("Informasi berhasil diterbitkan ke halaman depan!");
-      document.getElementById("judulInfo").value = "";
-      document.getElementById("isiInfo").value = "";
-      muatInfoDesaAdmin();
-    }
-  }
-
-  async function muatInfoDesaAdmin() {
-    let res = await fetch(BASE_URL + "/rest/v1/info_desa?select=*&order=id.desc", {
-      headers: { "apikey": API_KEY, "Authorization": "Bearer " + tokenDesa }
-    });
-    let data = await res.json();
-    let div = document.getElementById("listInfoAdmin");
-    div.innerHTML = "";
-    if (!Array.isArray(data)) return;
-    data.forEach(function(item) {
-      div.innerHTML +=
-        "<div class='info-box' style='margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;'>" +
-          "<div><b>" + item.judul + "</b> <small>(" + item.kategori + ")</small></div>" +
-          "<button class='btn btn-danger' onclick='hapusInfoDesa(" + item.id + ")'>Hapus</button>" +
-        "</div>";
-    });
-  }
-
-  async function hapusInfoDesa(id) {
-    await fetch(BASE_URL + "/rest/v1/info_desa?id=eq." + id, {
-      method: "DELETE",
-      headers: { "apikey": API_KEY, "Authorization": "Bearer " + tokenDesa }
-    });
-    muatInfoDesaAdmin();
-  }
-
-  muatInfoDesa();
 </script>
 </body>
 </html>
