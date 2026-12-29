@@ -414,6 +414,25 @@ function subTab(nama) {
   if (nama === "rekap-kinerja") muatRekapKinerja();
 }
 
+async function masukDesa() {
+  const email = document.getElementById("adm-email").value.trim().toLowerCase();
+  const password = document.getElementById("adm-pass").value;
+  const errEl = document.getElementById("err-login");
+  errEl.innerText = "";
+  try {
+    const res = await fetch(URL_DB + "/auth/v1/token?grant_type=password", {
+      method: "POST",
+      headers: { apikey: KUNCI_DB, "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error_description || data.msg || "Email atau password salah!");
+    sesi = data.access_token; akun = email;
+    localStorage.setItem("sesi_desa", sesi); localStorage.setItem("akun_desa", akun);
+    cekSesi();
+  } catch (e) { errEl.innerText = "Gagal Login: " + e.message; }
+}
+
 function keluarDesa() {
   sesi = "";
   akun = "";
