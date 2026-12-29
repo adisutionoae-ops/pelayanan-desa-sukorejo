@@ -269,15 +269,14 @@ document.getElementById("hal-admin").innerHTML = `
       <span style="font-size:12px;color:#34d399;font-weight:bold;">● LOGIN: <span id="label-akun"></span></span>
       <button onclick="keluarDesa()" style="background:#ef4444;color:#fff;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;">Keluar</button>
     </div>
-
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:15px;border-bottom:1px solid #334155;padding-bottom:10px;">
-  <button onclick="subTab('surat')" ...>Pelayanan Surat</button>
-  <button onclick="subTab('input-kinerja')" ...>Input Kinerja Harian</button>
-  <button id="btn-rekap-bos" ...>Rekap Kinerja (Kades/Admin)</button>
-  <button id="btn-info-bos" ...>Posting Info Desa</button>
-  <button id="btn-daftar-bos" ...>+ Buat Akun Perangkat</button>
-</div>
-
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:15px;border-bottom:1px solid #334155;padding-bottom:10px;">
+      <button id="btn-sub-surat" onclick="subTab('surat')" style="padding:7px 10px;border:none;border-radius:6px;background:#0284c7;color:#fff;font-weight:bold;font-size:12px;cursor:pointer;">Pelayanan Surat</button>
+      <button id="btn-sub-input-kinerja" onclick="subTab('input-kinerja')" style="padding:7px 10px;border:none;border-radius:6px;background:#334155;color:#fff;font-size:12px;cursor:pointer;">Input Kinerja Harian</button>
+      <button id="btn-sub-rekap-kinerja" onclick="subTab('rekap-kinerja')" style="display:none;padding:7px 10px;border:none;border-radius:6px;background:#334155;color:#fff;font-size:12px;cursor:pointer;">Rekap Kinerja (Kades/Admin)</button>
+      <button id="btn-sub-posting-info" onclick="subTab('posting-info')" style="display:none;padding:7px 10px;border:none;border-radius:6px;background:#334155;color:#fff;font-size:12px;cursor:pointer;">Posting Info Desa</button>
+      <button id="btn-sub-daftar-akun" onclick="subTab('daftar-akun')" style="display:none;padding:7px 10px;border:none;border-radius:6px;background:#334155;color:#fff;font-size:12px;cursor:pointer;">+ Buat Akun Perangkat</button>
+    </div>
+    
         <div id="sub-surat">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
         <button onclick="unduhExcelSurat()" style="padding:8px 12px;background:#10b981;color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer;">Download Register Surat (.CSV)</button>
