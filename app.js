@@ -4,32 +4,13 @@
 // Gaya Visual & Background Foto Kantor Kepala Desa Sukorejo
 const gayaVisual = document.createElement("style");
 gayaVisual.innerHTML = `
-  body {
-    margin: 0;
-    padding: 15px;
-    min-height: 100vh;
-    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    color: #f8fafc;
-    /* Menampilkan foto bg-desa.png dengan lapisan gelap tipis (35%) agar kantor desa terlihat jelas */
-    background-image: 
-      linear-gradient(rgba(10, 18, 28, 0.35), rgba(10, 18, 28, 0.50)),
-      url('bg-desa.png');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-  }
-
-  /* Kotak utama aplikasi semi-transparan dengan efek kaca (Glassmorphism) */
-  #app > div {
-    background: rgba(15, 23, 42, 0.80) !important;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(250, 204, 21, 0.45) !important;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
-  }
+  ... (isi kode yang Anda sorot tadi) ...
 `;
 document.head.appendChild(gayaVisual);
+
+const ID_PROYEK = "ibzspieotmfsazuxidhw";
+const URL_DB = "https://" + ID_PROYEK + ".supabase.co";
+...
 const ID_PROYEK = "ibzspieotmfsazuxidhw";
 const URL_DB = "https://" + ID_PROYEK + ".supabase.co";
 const KUNCI_DB = "sb_publishable_qetnHINdM_ygJ_s0KJWrZw_EgJX_ZBU";
