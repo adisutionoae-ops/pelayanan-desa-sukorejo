@@ -1,0 +1,27 @@
+{
+  "id": "/",
+  "name": "Pelayanan Online Desa Sukorejo",
+  "short_name": "SIP Desa Sukorejo",
+  "description": "Aplikasi layanan administrasi surat keterangan dan pelacakan status permohonan warga Desa Sukorejo, Kecamatan Saradan, Kabupaten Madiun secara online.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0284c7",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

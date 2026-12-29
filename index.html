@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pelayanan Online Desa Sukorejo</title>
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0284c7">
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
+    .container { max-width: 780px; margin: auto; background: #1e293b; padding: 25px; border-radius: 14px; border: 1px solid #334155; }
+    .header { text-align: center; border-bottom: 1px solid #334155; padding-bottom: 15px; margin-bottom: 20px; }
+    .header h1 { margin: 0; color: #38bdf8; font-size: 20px; }
+    .header p { margin: 5px 0 0; color: #94a3b8; font-size: 13px; }
+    .nav-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+    .tab-btn { flex: 1; padding: 12px; background: #0f172a; color: #94a3b8; border: 1px solid #334155; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    .tab-btn.aktif { background: #0284c7; color: white; border-color: #38bdf8; }
+    label { display: block; margin: 12px 0 5px; font-size: 13px; color: #cbd5e1; }
+    input, select, textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: white; box-sizing: border-box; font-family: inherit; }
+    .btn-primary { width: 100%; margin-top: 18px; padding: 12px; background: #10b981; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; }
+    .btn-primary:hover { background: #059669; }
+    .btn-blue { background: #0284c7; color: white; border: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    .btn-red { background: #ef4444; color: white; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+    .box-info { margin-top: 15px; padding: 15px; background: #0f172a; border-left: 4px solid #10b981; border-radius: 8px; display: none; }
+    table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 13px; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid #334155; vertical-align: top; }
+    th { background: #0f172a; color: #38bdf8; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>PELAYANAN ADMINISTRASI ONLINE DESA SUKOREJO</h1>
+    <p>Kecamatan Saradan, Kabupaten Madiun, Jawa Timur</p>
+  </div>
+
+  <div class="nav-tabs">
+    <button type="button" class="tab-btn aktif" id="btn-tab-ajukan" onclick="pilihTab('ajukan')">1. Ajukan Surat</button>
+    <button type="button" class="tab-btn" id="btn-tab-status" onclick="pilihTab('status')">2. Cek Status</button>
+    <button type="button" class="tab-btn" id="btn-tab-admin" onclick="pilihTab('admin')">3. Perangkat Desa</button>
+  </div>
+
+  <!-- TAB 1: AJUKAN SURAT -->
+  <div id="halaman-ajukan">
+    <h3 style="margin-top:0; color:#38bdf8;">Formulir Pengajuan Surat Keterangan</h3>
+    <label>Nama Lengkap Pemohon *</label>
+    <input type="text" id="namaWarga" placeholder="Sesuai KTP">
+    <label>NIK (16 Digit) *</label>
+    <input type="text" id="nikWarga" placeholder="3519xxxxxxxxxxxx">
+    <label>Dusun / RT / RW *</label>
+    <input type="text" id="dusunWarga" placeholder="Contoh: Dusun Sukorejo RT 02 / RW 01">
+    <label>Nomor WhatsApp Aktif *</label>
+    <input type="text" id="waWarga" placeholder="Contoh: 081234567890">
+    <label>Jenis Surat yang Diajukan *</label>
+    <select id="jenisSurat">
+      <option value="Surat Keterangan Domisili">Surat Keterangan Domisili</option>
+      <option value="Surat Keterangan Usaha (SKU)">Surat Keterangan Usaha (SKU)</option>
+      <option value="Surat Keterangan Tidak Mampu (SKTM)">Surat Keterangan Tidak Mampu (SKTM)</option>
+      <option value="Surat Pengantar KTP / KK">Surat Pengantar KTP / KK</option>
+      <option value="Surat Pengantar SKCK">Surat Pengantar SKCK</option>
+    </select>
+    <label>Keperluan / Keterangan Tambahan *</label>
+    <textarea id="keperluanWarga" rows="2" placeholder="Contoh: Persyaratan pengajuan KUR Bank / pendaftaran sekolah"></textarea>
+    <button type="button" class="btn-primary" id="btnKirim" onclick="kirimSurat()">Kirim Pengajuan Surat</button>
+    <div class="box-info" id="boxTiket">
+      Permohonan berhasil dikirim! Simpan Kode Tiket Anda:<br>
+      <strong id="kodeTiketHasil" style="font-size:20px; color:#38bdf8;"></strong>
+    </div>
+  </div>
+
+  <!-- TAB 2: CEK STATUS -->
+  <div id="halaman-status" style="display:none;">
+    <h3 style="margin-top:0; color:#38bdf8;">Cek Status Pengajuan Surat</h3>
+    <label>Masukkan Kode Tiket Anda</label>
+    <div style="display:flex; gap:8px;">
+      <input type="text" id="inputTiket" placeholder="Contoh: SKR-1234">
+      <button type="button" class="btn-blue" onclick="cekStatus()">Cek</button>
+    </div>
+    <div class="box-info" id="boxHasilCek"></div>
+  </div>
+
+  <!-- TAB 3: PERANGKAT DESA -->
+  <div id="halaman-admin" style="display:none;">
+    <div id="formLoginAdmin" style="max-width:360px; margin:20px auto;">
+      <h3 style="margin-top:0; color:#38bdf8;">Login Perangkat Desa</h3>
+      <label>Email Admin Desa</label>
+      <input type="email" id="emailAdmin" placeholder="adminpelayanan@desa.sukorejo.id">
+      <label>Password</label>
+      <input type="password" id="passAdmin" placeholder="Masukkan password">
+      <button type="button" class="btn-primary" id="btnLogin" onclick="loginAdmin()">Masuk Dasbor Desa</button>
+      <p id="errLogin" style="color:#fca5a5; font-size:13px;"></p>
+    </div>
+
+    <div id="panelDasborAdmin" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <strong style="color:#34d399;">● Dasbor Pelayanan Desa Sukorejo</strong>
+        <div>
+          <button type="button" class="btn-blue" style="padding:6px 10px; font-size:12px;" onclick="exportExcel()">Export Excel</button>
+          <button type="button" class="btn-red" onclick="logoutAdmin()">Logout</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Tiket & Dusun</th>
+              <th>Pemohon</th>
+              <th>Surat & Keperluan</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="isiTabelAdmin"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  var PROJECT_ID = "ibzspieotmfsazuxidhw";
+  var BASE_URL = "https://" + PROJECT_ID + ".supabase.co";
+  var API_KEY = "sb_publishable_qetnHINdM_ygJ_s0KJWrZw_EgJX_ZBU";
+  var tokenAdmin = localStorage.getItem("tokenDesaSukorejo") || "";
+  var dataSuratGlobal = [];
+
+  function pilihTab(nama) {
+    document.getElementById("halaman-ajukan").style.display = "none";
+    document.getElementById("halaman-status").style.display = "none";
+    document.getElementById("halaman-admin").style.display = "none";
+
+    document.getElementById("btn-tab-ajukan").className = "tab-btn";
+    document.getElementById("btn-tab-status").className = "tab-btn";
+    document.getElementById("btn-tab-admin").className = "tab-btn";
+
+    document.getElementById("halaman-" + nama).style.display = "block";
+    document.getElementById("btn-tab-" + nama).className = "tab-btn aktif";
+
+    if (nama === "admin") {
+      cekSesiAdmin();
+    }
+  }
+
+  async function kirimSurat() {
+    var nama = document.getElementById("namaWarga").value.trim();
+    var nik = document.getElementById("nikWarga").value.trim();
+    var dusun = document.getElementById("dusunWarga").value.trim();
+    var wa = document.getElementById("waWarga").value.trim();
+    var jenis = document.getElementById("jenisSurat").value;
+    var perlu = document.getElementById("keperluanWarga").value.trim();
+
+    if (!nama || !nik || !dusun || !wa || !perlu) {
+      alert("Mohon isi semua kolom wajib (*)!");
+      return;
+    }
+
+    var tiket = "SKR-" + Math.floor(1000 + Math.random() * 9000);
+    var btn = document.getElementById("btnKirim");
+    btn.innerText = "Mengirim...";
+    btn.disabled = true;
+
+    try {
+      var res = await fetch(BASE_URL + "/rest/v1/permohonan_surat", {
+        method: "POST",
+        headers: { "apikey": API_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kode_tiket: tiket,
+          nama_warga: nama,
+          nik: nik,
+          dusun_rt: dusun,
+          no_wa: wa,
+          jenis_surat: jenis,
+          keperluan: perlu,
+          status: "Menunggu Verifikasi"
+        })
+      });
+      if (!res.ok) {
+        var err = await res.json();
+        throw new Error(err.message || "Gagal mengirim data");
+      }
+      document.getElementById("boxTiket").style.display = "block";
+      document.getElementById("kodeTiketHasil").innerText = tiket;
+      document.getElementById("namaWarga").value = "";
+      document.getElementById("nikWarga").value = "";
+      document.getElementById("dusunWarga").value = "";
+      document.getElementById("waWarga").value = "";
+      document.getElementById("keperluanWarga").value = "";
+    } catch (e) {
+      alert("Error: " + e.message);
+    } finally {
+      btn.innerText = "Kirim Pengajuan Surat";
+      btn.disabled = false;
+    }
+  }
+
+  async function cekStatus() {
+    var tiket = document.getElementById("inputTiket").value.trim().toUpperCase();
+    var box = document.getElementById("boxHasilCek");
+    if (!tiket) { alert("Masukkan Kode Tiket!"); return; }
+    box.style.display = "block";
+    box.innerHTML = "Mencari data...";
+    try {
+      var res = await fetch(BASE_URL + "/rest/v1/permohonan_surat?kode_tiket=eq." + tiket + "&select=*", {
+        headers: { "apikey": API_KEY }
+      });
+      var data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Gagal memeriksa status");
+      if (data.length === 0) {
+        box.innerHTML = "<span style='color:#fca5a5;'>Kode Tiket <b>" + tiket + "</b> tidak ditemukan.</span>";
+      } else {
+        var d = data[0];
+        box.innerHTML = "<b>Pemohon:</b> " + d.nama_warga + "<br><b>Jenis Surat:</b> " + d.jenis_surat + "<br><b>Status:</b> <span style='color:#34d399; font-weight:bold;'>" + d.status + "</span>";
+      }
+    } catch (e) {
+      box.innerHTML = "<span style='color:#fca5a5;'>Error: " + e.message + "</span>";
+    }
+  }
+
+  function cekSesiAdmin() {
+    if (tokenAdmin !== "") {
+      document.getElementById("formLoginAdmin").style.display = "none";
+      document.getElementById("panelDasborAdmin").style.display = "block";
+      ambilDataAdmin();
+    } else {
+      document.getElementById("formLoginAdmin").style.display = "block";
+      document.getElementById("panelDasborAdmin").style.display = "none";
+    }
+  }
+
+  async function loginAdmin() {
+    var email = document.getElementById("emailAdmin").value.trim();
+    var pass = document.getElementById("passAdmin").value;
+    var errEl = document.getElementById("errLogin");
+    var btn = document.getElementById("btnLogin");
+    btn.innerText = "Memeriksa...";
+    btn.disabled = true;
+    errEl.innerText = "";
+    try {
+      var res = await fetch(BASE_URL + "/auth/v1/token?grant_type=password", {
+        method: "POST",
+        headers: { "apikey": API_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email, password: pass })
+      });
+      var data = await res.json();
+      if (!res.ok) throw new Error(data.error_description || data.msg || "Email atau password salah!");
+      tokenAdmin = data.access_token;
+      localStorage.setItem("tokenDesaSukorejo", tokenAdmin);
+      cekSesiAdmin();
+    } catch (e) {
+      errEl.innerText = "Gagal Login: " + e.message;
+    } finally {
+      btn.innerText = "Masuk Dasbor Desa";
+      btn.disabled = false;
+    }
+  }
+
+  function logoutAdmin() {
+    tokenAdmin = "";
+    localStorage.removeItem("tokenDesaSukorejo");
+    cekSesiAdmin();
+  }
+
+  async function ambilDataAdmin() {
+    try {
+      var res = await fetch(BASE_URL + "/rest/v1/permohonan_surat?select=*&order=id.desc", {
+        headers: { "apikey": API_KEY, "Authorization": "Bearer " + tokenAdmin }
+      });
+      if (res.status === 401) { logoutAdmin(); return; }
+      var data = await res.json();
+      dataSuratGlobal = data;
+      var tbody = document.getElementById("isiTabelAdmin");
+      tbody.innerHTML = "";
+      if (data.length === 0) {
+        tbody.innerHTML = "<tr><td colspan='5' style='text-align:center;'>Belum ada permohonan surat.</td></tr>";
+        return;
+      }
+      data.forEach(function(item) {
+        var wa = item.no_wa.replace(/^0/, "62").replace(/[^0-9]/g, "");
+        var teksWA = encodeURIComponent("Halo " + item.nama_warga + ", status " + item.jenis_surat + " (" + item.kode_tiket + ") Anda: " + item.status + ". Pemdes Sukorejo.");
+        tbody.innerHTML +=
+          "<tr>" +
+          "<td><b>" + item.kode_tiket + "</b><br><small>" + item.dusun_rt + "</small></td>" +
+          "<td>" + item.nama_warga + "<br><small>NIK: " + item.nik + "</small></td>" +
+          "<td>" + item.jenis_surat + "<br><small>" + item.keperluan + "</small></td>" +
+          "<td><select onchange='gantiStatus(" + item.id + ", this.value)' style='padding:5px; font-size:12px;'>" +
+            "<option value='Menunggu Verifikasi'" + (item.status === "Menunggu Verifikasi" ? " selected" : "") + ">Menunggu Verifikasi</option>" +
+            "<option value='Sedang Diproses'" + (item.status === "Sedang Diproses" ? " selected" : "") + ">Sedang Diproses</option>" +
+            "<option value='Selesai & Siap Diambil'" + (item.status === "Selesai & Siap Diambil" ? " selected" : "") + ">Selesai & Siap Diambil</option>" +
+          "</select></td>" +
+          "<td>" +
+            "<a href='https://wa.me/" + wa + "?text=" + teksWA + "' target='_blank' style='background:#10b981; color:white; padding:4px 8px; border-radius:4px; text-decoration:none; font-size:11px; display:inline-block; margin-bottom:4px;'>WA</a> " +
+            "<button type='button' onclick='cetakDokumen(" + item.id + ")' style='background:#0284c7; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:11px;'>Cetak</button>" +
+          "</td></tr>";
+      });
+    } catch (e) {
+      alert("Gagal memuat data: " + e.message);
+    }
+  }
+
+  async function gantiStatus(id, st) {
+    await fetch(BASE_URL + "/rest/v1/permohonan_surat?id=eq." + id, {
+      method: "PATCH",
+      headers: { "apikey": API_KEY, "Authorization": "Bearer " + tokenAdmin, "Content-Type": "application/json" },
+      body: JSON.stringify({ status: st })
+    });
+    ambilDataAdmin();
+  }
+
+  function cetakDokumen(id) {
+    var s = dataSuratGlobal.find(function(x) { return x.id === id; });
+    if (!s) return;
+    var w = window.open("", "_blank");
+    w.document.write(
+      "<html><head><title>Surat " + s.kode_tiket + "</title></head>" +
+      "<body style='font-family:Times New Roman,serif; padding:40px; line-height:1.6;'>" +
+      "<div style='text-align:center; border-bottom:3px double black; padding-bottom:10px;'>" +
+      "<h3 style='margin:0;'>PEMERINTAH KABUPATEN MADIUN<br>KECAMATAN SARADAN<br>DESA SUKOREJO</h3>" +
+      "<p style='margin:4px 0 0; font-size:13px;'>Alamat: Jl. Raya Desa Sukorejo, Kec. Saradan, Kab. Madiun</p></div>" +
+      "<h4 style='text-align:center; text-decoration:underline; margin-top:25px;'>" + s.jenis_surat.toUpperCase() + "</h4>" +
+      "<p style='text-align:center; margin-top:-10px;'>Nomor Register: " + s.kode_tiket + "</p>" +
+      "<p>Yang bertanda tangan di bawah ini Kepala Desa Sukorejo, Kecamatan Saradan, Kabupaten Madiun, menerangkan dengan sebenarnya bahwa:</p>" +
+      "<table style='margin-left:20px; margin-bottom:15px;'>" +
+      "<tr><td width='160'>Nama Lengkap</td><td>: <b>" + s.nama_warga + "</b></td></tr>" +
+      "<tr><td>NIK</td><td>: " + s.nik + "</td></tr>" +
+      "<tr><td>Alamat / Dusun</td><td>: " + s.dusun_rt + ", Desa Sukorejo</td></tr>" +
+      "<tr><td>Keperluan</td><td>: " + s.keperluan + "</td></tr>" +
+      "</table>" +
+      "<p>Demikian surat keterangan ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.</p>" +
+      "<div style='float:right; text-align:center; margin-top:40px; width:220px;'>" +
+      "Sukorejo, " + new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) + "<br>" +
+      "Kepala Desa Sukorejo,<br><br><br><br><b><u>KUSHADIANTO</u></b></div>" +
+      "<script>window.print();<\/script></body></html>"
+    );
+    w.document.close();
+  }
+
+  function exportExcel() {
+    if (dataSuratGlobal.length === 0) { alert("Belum ada data!"); return; }
+    var csv = "No;Kode Tiket;Nama Warga;NIK;Dusun/RT;No WA;Jenis Surat;Keperluan;Status\n";
+    dataSuratGlobal.forEach(function(s, i) {
+      csv += (i + 1) + ";" + s.kode_tiket + ';"' + s.nama_warga + '";\'' + s.nik + ';"' + s.dusun_rt + '";\'' + s.no_wa + ';"' + s.jenis_surat + '";"' + s.keperluan + '";' + s.status + "\n";
+    });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    a.download = "Register_Surat_Desa_Sukorejo.csv";
+    a.click();
+  }
+</script>
+
+</body>
+</html>
