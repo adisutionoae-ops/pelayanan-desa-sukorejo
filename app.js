@@ -201,5 +201,288 @@ async function cekTiket() {
     }
   } catch (e) { box.innerHTML = "Gagal mengecek status."; }
 }
+document.getElementById("hal-admin").innerHTML = `
+  <div id="box-login">
+    <h3 style="color:#38bdf8;margin-top:0;">Login Perangkat Desa & Kades</h3>
+    <label style="font-size:13px;">Email Akun Desa</label>
+    <input id="adm-email" type="email" style="${gayaInput}" placeholder="adminpelayanan@desa.sukorejo.id">
+    <label style="font-size:13px;">Password</label>
+    <input id="adm-pass" type="password" style="${gayaInput}" placeholder="••••••••">
+    <button id="btn-login" onclick="masukDesa()" style="width:100%;padding:12px;background:#0284c7;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">Masuk ke Dasbor</button>
+    <p id="err-login" style="color:#fca5a5;font-size:13px;margin-top:10px;"></p>
+  </div>
+
+  <div id="box-dasbor" style="display:none;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <span style="font-size:12px;color:#34d399;font-weight:bold;">● LOGIN: <span id="label-akun"></span></span>
+      <button onclick="keluarDesa()" style="background:#ef4444;color:#fff;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;">Keluar</button>
+    </div>
+
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:15px;border-bottom:1px solid #334155;padding-bottom:10px;">
+      <button onclick="subTab('surat')" style="padding:7px 10px;border:none;border-radius:6px;background:#0284c7;color:#fff;font-size:12px;cursor:pointer;">Pelayanan Surat</button>
+      <button onclick="subTab('input-kinerja')" style="padding:7px 10px;border:none;border-radius:6px;background:#334155;color:#fff;font-size:12px;cursor:pointer;">Input Kinerja Harian</button>
+      <button id="btn-rekap-bos" onclick="subTab('rekap-kinerja')" style="display:none;padding:7px 10px;border:none;border-radius:6px;background:#d97706;color:#fff;font-size:12px;cursor:pointer;">Rekap Kinerja (Kades/Admin)</button>
+      <button id="btn-info-bos" onclick="subTab('posting-info')" style="display:none;padding:7px 10px;border:none;border-radius:6px;background:#059669;color:#fff;font-size:12px;cursor:pointer;">Posting Info Desa</button>
+    </div>
+
+    <div id="sub-surat">
+      <button onclick="unduhExcelSurat()" style="margin-bottom:10px;padding:8px 12px;background:#10b981;color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer;">Download Register Surat (.CSV)</button>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <thead><tr style="background:#0f172a;color:#38bdf8;"><th style="padding:8px;">Tiket</th><th style="padding:8px;">Pemohon</th><th style="padding:8px;">Surat</th><th style="padding:8px;">Status</th><th style="padding:8px;">Aksi</th></tr></thead>
+          <tbody id="tbody-surat"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="sub-input-kinerja" style="display:none;">
+      <h4 style="color:#38bdf8;margin-top:0;">Input Laporan Kinerja Harian Perangkat</h4>
+      <label style="font-size:13px;">Nama & Jabatan Perangkat *</label>
+      <select id="k-perangkat" style="${gayaInput}">
+        <option>PRASTYO EKO CAHYONO - Sekretaris Desa</option>
+        <option>HENDRO WIBOWO - Kaur Keuangan</option>
+        <option>YENI MARGIANTI - Kaur Perencanaan</option>
+        <option>BUDI ASWIN - Kasi Kesra & Pelayanan / Plt. Kaur TU</option>
+        <option>SUHADI - Kasi Pemerintahan</option>
+        <option>GHATUT CAHYO BARUNO - Kamituwo Sukorejo</option>
+        <option>CATUR PRASAKTIONO - Kamituwo Menggung</option>
+        <option>KUSWANTO - Kamituwo Kedungpring</option>
+        <option>DHADIN PIFTRA JUANA - Kamituwo Pandansari / Plt. Bangasri</option>
+        <option>ADI SUTIONO - Kamituwo Kaligunting</option>
+      </select>
+      <label style="font-size:13px;">Tanggal Kegiatan *</label>
+      <input id="k-tgl" type="date" style="${gayaInput}">
+      <label style="font-size:13px;">Uraian Kegiatan Kerja *</label>
+      <textarea id="k-uraian" rows="3" style="${gayaInput}" placeholder="Tuliskan kegiatan pelayanan atau tugas lapangan hari ini..."></textarea>
+      <button onclick="kirimLaporanKinerja()" style="width:100%;padding:11px;background:#10b981;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">Kirim Laporan Kinerja</button>
+    </div>
+
+    <div id="sub-rekap-kinerja" style="display:none;">
+      <h4 style="color:#fbbf24;margin-top:0;">Rekap Kinerja Perangkat (Khusus Kades & Admin)</h4>
+      <button onclick="unduhExcelKinerja()" style="margin-bottom:10px;padding:8px 12px;background:#d97706;color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer;">Download Rekap Kinerja (.CSV)</button>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <thead><tr style="background:#0f172a;color:#fbbf24;"><th style="padding:8px;">Tanggal</th><th style="padding:8px;">Perangkat</th><th style="padding:8px;">Uraian Kegiatan</th></tr></thead>
+          <tbody id="tbody-kinerja"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="sub-posting-info" style="display:none;">
+      <h4 style="color:#34d399;margin-top:0;">Terbitkan Informasi / Pengumuman Desa</h4>
+      <select id="i-kat" style="${gayaInput}">
+        <option>Pengumuman Resmi</option>
+        <option>Kegiatan Desa</option>
+        <option>Bantuan Sosial</option>
+        <option>Lelang Tanah Kas Desa</option>
+      </select>
+      <input id="i-judul" style="${gayaInput}" placeholder="Judul Pengumuman...">
+      <textarea id="i-isi" rows="3" style="${gayaInput}" placeholder="Isi lengkap informasi untuk warga..."></textarea>
+      <button onclick="postingPengumuman()" style="width:100%;padding:11px;background:#059669;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">Terbitkan ke Papan Info</button>
+    </div>
+  </div>
+`;
+
+let cacheKinerja = [];
+
+function cekSesi() {
+  if (sesi !== "") {
+    document.getElementById("box-login").style.display = "none";
+    document.getElementById("box-dasbor").style.display = "block";
+    document.getElementById("label-akun").innerText = akun;
+    const isBos = BOS_DESA.includes(akun.toLowerCase());
+    document.getElementById("btn-rekap-bos").style.display = isBos ? "inline-block" : "none";
+    document.getElementById("btn-info-bos").style.display = isBos ? "inline-block" : "none";
+    muatSuratAdmin();
+  } else {
+    document.getElementById("box-login").style.display = "block";
+    document.getElementById("box-dasbor").style.display = "none";
+  }
+}
+
+function subTab(nama) {
+  ["surat","input-kinerja","rekap-kinerja","posting-info"].forEach(id => {
+    document.getElementById("sub-" + id).style.display = (id === nama) ? "block" : "none";
+  });
+  if (nama === "surat") muatSuratAdmin();
+  if (nama === "rekap-kinerja") muatRekapKinerja();
+}
+
+async function masukDesa() {
+  const email = document.getElementById("adm-email").value.trim().toLowerCase();
+  const password = document.getElementById("adm-pass").value;
+  const errEl = document.getElementById("err-login");
+  errEl.innerText = "";
+  try {
+    const res = await fetch(URL_DB + "/auth/v1/token?grant_type=password", {
+      method: "POST",
+      headers: { apikey: KUNCI_DB, "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error_description || data.msg || "Email atau password salah!");
+    sesi = data.access_token; akun = email;
+    localStorage.setItem("sesi_desa", sesi); localStorage.setItem("akun_desa", akun);
+    cekSesi();
+  } catch (e) { errEl.innerText = "Gagal Login: " + e.message; }
+}
+
+function keluarDesa() {
+  sesi = ""; akun = "";
+  localStorage.removeItem("sesi_desa"); localStorage.removeItem("akun_desa");
+  cekSesi();
+}
+
+async function muatSuratAdmin() {
+  const tbody = document.getElementById("tbody-surat");
+  try {
+    const res = await fetch(URL_DB + "/rest/v1/permohonan_surat?select=*&order=id.desc", {
+      headers: { apikey: KUNCI_DB, Authorization: "Bearer " + sesi }
+    });
+    if (res.status === 401) { keluarDesa(); return; }
+    const data = await res.json();
+    if (!Array.isArray(data)) return;
+    cacheSurat = data;
+    tbody.innerHTML = data.map(s => {
+      const wa = (s.no_wa || "").replace(/^0/, "62").replace(/[^0-9]/g, "");
+      const teks = encodeURIComponent("Halo " + s.nama_warga + ", status permohonan " + s.jenis_surat + " (Tiket: " + s.kode_tiket + ") saat ini: " + s.status + ". - Pemdes Sukorejo");
+      return `<tr>
+        <td style="padding:7px;border-bottom:1px solid #334155;"><b>${s.kode_tiket}</b><br><small>${s.dusun_rt}</small></td>
+        <td style="padding:7px;border-bottom:1px solid #334155;">${s.nama_warga}<br><small>${s.nik}</small></td>
+        <td style="padding:7px;border-bottom:1px solid #334155;">${s.jenis_surat}<br><small>${s.keperluan}</small></td>
+        <td style="padding:7px;border-bottom:1px solid #334155;">
+          <select onchange="gantiStatus(${s.id}, this.value)" style="padding:4px;font-size:11px;">
+            <option ${s.status==="Menunggu Verifikasi"?"selected":""}>Menunggu Verifikasi</option>
+            <option ${s.status==="Sedang Diproses"?"selected":""}>Sedang Diproses</option>
+            <option ${s.status==="Selesai & Siap Diambil"?"selected":""}>Selesai & Siap Diambil</option>
+          </select>
+        </td>
+        <td style="padding:7px;border-bottom:1px solid #334155;">
+          <a href="https://wa.me{wa}?text=${teks}" target="_blank" style="background:#10b981;color:#fff;padding:4px 7px;border-radius:4px;text-decoration:none;font-size:11px;">WA</a>
+          <button onclick="cetakSuratResmi(${s.id})" style="background:#0284c7;color:#fff;border:none;padding:4px 7px;border-radius:4px;cursor:pointer;font-size:11px;">Cetak</button>
+        </td>
+      </tr>`;
+    }).join("");
+  } catch (e) {}
+}
+async function gantiStatus(id, status) {
+  await fetch(URL_DB + "/rest/v1/permohonan_surat?id=eq." + id, {
+    method: "PATCH",
+    headers: { apikey: KUNCI_DB, Authorization: "Bearer " + sesi, "Content-Type": "application/json" },
+    body: JSON.stringify({ status })
+  });
+  muatSuratAdmin();
+}
+
+function cetakSuratResmi(id) {
+  const s = cacheSurat.find(x => x.id === id);
+  if (!s) return;
+  const w = window.open("", "_blank");
+  const d = w.document;
+  d.body.style.fontFamily = "Times New Roman, serif";
+  d.body.style.padding = "40px";
+  d.body.style.lineHeight = "1.6";
+
+  const kop = d.createElement("div");
+  kop.style.textAlign = "center";
+  kop.style.borderBottom = "3px double black";
+  kop.style.paddingBottom = "10px";
+  kop.style.fontWeight = "bold";
+  kop.innerText = "PEMERINTAH KABUPATEN MADIUN\nKECAMATAN SARADAN\nDESA SUKOREJO\nAlamat: Jl. Raya Desa Sukorejo, Kec. Saradan, Kab. Madiun (63155)";
+  d.body.appendChild(kop);
+
+  const judul = d.createElement("h3");
+  judul.style.textAlign = "center";
+  judul.style.textDecoration = "underline";
+  judul.style.marginTop = "25px";
+  judul.innerText = s.jenis_surat.toUpperCase();
+  d.body.appendChild(judul);
+
+  const isi = d.createElement("p");
+  isi.innerText = "Nomor Register: " + s.kode_tiket + "\n\nYang bertanda tangan di bawah ini Kepala Desa Sukorejo, Kecamatan Saradan, Kabupaten Madiun, menerangkan dengan sebenarnya bahwa:\n\nNama Lengkap : " + s.nama_warga + "\nNIK : " + s.nik + "\nAlamat / Dusun : " + s.dusun_rt + ", Desa Sukorejo\nKeperluan : " + s.keperluan + "\n\nDemikian surat keterangan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.";
+  d.body.appendChild(isi);
+
+  const ttd = d.createElement("div");
+  ttd.style.float = "right";
+  ttd.style.textAlign = "center";
+  ttd.style.marginTop = "40px";
+  ttd.style.fontWeight = "bold";
+  ttd.innerText = "Sukorejo, " + new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) + "\nKepala Desa Sukorejo,\n\n\n\nKUSHADIANTO";
+  d.body.appendChild(ttd);
+
+  w.print();
+}
+
+async function kirimLaporanKinerja() {
+  const p = document.getElementById("k-perangkat").value.split(" - ");
+  const tgl = document.getElementById("k-tgl").value;
+  const uraian = document.getElementById("k-uraian").value.trim();
+  if (!tgl || !uraian) { alert("Isi tanggal dan uraian kegiatan!"); return; }
+  const res = await fetch(URL_DB + "/rest/v1/laporan_kinerja", {
+    method: "POST",
+    headers: { apikey: KUNCI_DB, Authorization: "Bearer " + sesi, "Content-Type": "application/json" },
+    body: JSON.stringify({ email_perangkat: akun, nama_perangkat: p[0], jabatan: p[1] || "-", tanggal_kegiatan: tgl, uraian_kegiatan: uraian })
+  });
+  if (res.ok) { alert("Laporan kinerja berhasil dikirim!"); document.getElementById("k-uraian").value = ""; }
+  else { alert("Gagal mengirim laporan kinerja."); }
+}
+
+async function muatRekapKinerja() {
+  const tbody = document.getElementById("tbody-kinerja");
+  tbody.innerHTML = "";
+  const res = await fetch(URL_DB + "/rest/v1/laporan_kinerja?select=*&order=id.desc", {
+    headers: { apikey: KUNCI_DB, Authorization: "Bearer " + sesi }
+  });
+  const data = await res.json();
+  if (!Array.isArray(data)) return;
+  cacheKinerja = data;
+  data.forEach(k => {
+    const tr = tbody.insertRow();
+    tr.insertCell(0).innerText = k.tanggal_kegiatan;
+    tr.insertCell(1).innerText = k.nama_perangkat + " (" + k.jabatan + ")";
+    tr.insertCell(2).innerText = k.uraian_kegiatan;
+  });
+}
+
+async function postingPengumuman() {
+  const kategori = document.getElementById("i-kat").value;
+  const judul = document.getElementById("i-judul").value.trim();
+  const isi = document.getElementById("i-isi").value.trim();
+  if (!judul || !isi) { alert("Isi judul dan pengumuman!"); return; }
+  const res = await fetch(URL_DB + "/rest/v1/info_desa", {
+    method: "POST",
+    headers: { apikey: KUNCI_DB, Authorization: "Bearer " + sesi, "Content-Type": "application/json" },
+    body: JSON.stringify({ kategori, judul, isi })
+  });
+  if (res.ok) { alert("Pengumuman berhasil diterbitkan!"); document.getElementById("i-judul").value = ""; document.getElementById("i-isi").value = ""; }
+  else { alert("Gagal menerbitkan info."); }
+}
+
+function unduhExcelSurat() {
+  if (!cacheSurat.length) return;
+  let csv = "No;Tiket;Nama;NIK;Dusun/RT;WA;Jenis Surat;Keperluan;Status\n";
+  cacheSurat.forEach((s, i) => {
+    csv += (i + 1) + ";" + s.kode_tiket + ';"' + s.nama_warga + '";\'' + s.nik + ';"' + s.dusun_rt + '";\'' + s.no_wa + ';"' + s.jenis_surat + '";"' + s.keperluan + '";' + s.status + "\n";
+  });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = "Register_Surat_Sukorejo.csv";
+  a.click();
+}
+
+function unduhExcelKinerja() {
+  if (!cacheKinerja.length) return;
+  let csv = "No;Tanggal;Nama Perangkat;Jabatan;Uraian Kegiatan\n";
+  cacheKinerja.forEach((k, i) => {
+    csv += (i + 1) + ";" + k.tanggal_kegiatan + ';"' + k.nama_perangkat + '";"' + k.jabatan + '";"' + k.uraian_kegiatan + '"\n';
+  });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = "Rekap_Kinerja_Sukorejo.csv";
+  a.click();
+}
+
+
+
 
 
