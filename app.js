@@ -270,7 +270,7 @@ document.getElementById("hal-admin").innerHTML = `
       <button onclick="subTab('input-kinerja')" style="padding:7px 10px;border:none;border-radius:6px;background:#334155;color:#fff;font-size:12px;cursor:pointer;">Input Kinerja Harian</button>
       <button id="btn-rekap-bos" onclick="subTab('rekap-kinerja')" style="display:none;padding:7px 10px;border:none;border-radius:6px;background:#d97706;color:#fff;font-size:12px;cursor:pointer;">Rekap Kinerja (Kades/Admin)</button>
       <button id="btn-info-bos" onclick="subTab('posting-info')" style="display:none;padding:7px 10px;border:none;border-radius:6px;background:#059669;color:#fff;font-size:12px;cursor:pointer;">Posting Info Desa</button>
-      <button id="btn-daftar-bos" onclick="subTab('daftar-akun')" style="display:none;padding:7px 10px;border:none;border-radius:6px;background:#7c3aed;color:#fff;font-size:12px;cursor:pointer;">+ Buat Akun Perangkat</button>
+            <button id="btn-daftar-bos" onclick="subTab('daftar-akun')" style="display:none;padding:7px 10px;border:none;border-radius:6px;background:#7c3aed;color:#fff;font-size:12px;cursor:pointer;">+ Buat Akun Perangkat</button>
     </div>
 
         <div id="sub-surat">
@@ -337,6 +337,33 @@ document.getElementById("hal-admin").innerHTML = `
       <textarea id="i-isi" rows="3" style="${gayaInput}" placeholder="Isi lengkap informasi untuk warga..."></textarea>
       <button onclick="postingPengumuman()" style="width:100%;padding:11px;background:#059669;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">Terbitkan ke Papan Info</button>
     </div>
+        <div id="sub-daftar-akun" style="display:none;">
+      <h4 style="color:#c4b5fd;margin-top:0;">Daftarkan Akun Perangkat Desa Baru</h4>
+      <p style="font-size:12px;color:#94a3b8;margin-top:-6px;">Gunakan format email resmi desa (contoh: <i>sekdes@desa.sukorejo.id</i>) dan password minimal 6 karakter.</p>
+      
+      <label style="font-size:13px;">Pilih Nama & Jabatan Perangkat *</label>
+      <select id="reg-nama" style="${gayaInput}">
+        <option>PRASTYO EKO CAHYONO - Sekretaris Desa</option>
+        <option>HENDRO WIBOWO - Kaur Keuangan</option>
+        <option>YENI MARGIANTI - Kaur Perencanaan</option>
+        <option>BUDI ASWIN - Kasi Kesra & Pelayanan</option>
+        <option>SUHADI - Kasi Pemerintahan</option>
+        <option>GHATUT CAHYO BARUNO - Kamituwo Sukorejo</option>
+        <option>CATUR PRASAKTIONO - Kamituwo Menggung</option>
+        <option>KUSWANTO - Kamituwo Kedungpring</option>
+        <option>DHADIN PIFTRA JUANA - Kamituwo Pandansari</option>
+        <option>ADI SUTIONO - Kamituwo Kaligunting</option>
+      </select>
+
+      <label style="font-size:13px;">Email Login Perangkat *</label>
+      <input id="reg-email" type="email" style="${gayaInput}" placeholder="contoh: kamituwo.kaligunting@desa.sukorejo.id">
+
+      <label style="font-size:13px;">Password Baru (Minimal 6 Karakter) *</label>
+      <input id="reg-pass" type="password" style="${gayaInput}" placeholder="Buat password...">
+
+      <button id="btn-simpan-akun" onclick="daftarAkunBaru()" style="width:100%;padding:11px;background:#7c3aed;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">Daftarkan Akun Perangkat</button>
+      <p id="msg-daftar" style="font-size:13px;margin-top:10px;"></p>
+    </div>
   </div>
 `;
 
@@ -350,6 +377,7 @@ function cekSesi() {
     const isBos = BOS_DESA.includes(akun.toLowerCase());
     document.getElementById("btn-rekap-bos").style.display = isBos ? "inline-block" : "none";
     document.getElementById("btn-info-bos").style.display = isBos ? "inline-block" : "none";
+    document.getElementById("btn-daftar-bos").style.display = isBos ? "inline-block" : "none";
     muatSuratAdmin();
   } else {
     document.getElementById("box-login").style.display = "block";
@@ -358,11 +386,55 @@ function cekSesi() {
 }
 
 function subTab(nama) {
-  ["surat","input-kinerja","rekap-kinerja","posting-info"].forEach(id => {
-    document.getElementById("sub-" + id).style.display = (id === nama) ? "block" : "none";
+  ["surat","input-kinerja","rekap-kinerja","posting-info","daftar-akun"].forEach(id => {
+    const el = document.getElementById("sub-" + id);
+    if (el) el.style.display = (id === nama) ? "block" : "none";
   });
   if (nama === "surat") muatSuratAdmin();
   if (nama === "rekap-kinerja") muatRekapKinerja();
+}
+
+async function daftarAkunBaru() {
+  const perangkat = document.getElementById("reg-nama").value;
+  const email = document.getElementById("reg-email").value.trim().toLowerCase();
+  const password = document.getElementById("reg-pass").value;
+  const msgEl = document.getElementById("msg-daftar");
+  const btn = document.getElementById("btn-simpan-akun");
+
+  if (!email || password.length < 6) {
+    msgEl.style.color = "#fca5a5";
+    msgEl.innerText = "Isi email dengan benar dan pastikan password minimal 6 karakter!";
+    return;
+  }
+
+  btn.innerText = "Mendaftarkan...";
+  btn.disabled = true;
+  msgEl.innerText = "";
+
+  try {
+    const res = await fetch(URL_DB + "/auth/v1/signup", {
+      method: "POST",
+      headers: { apikey: KUNCI_DB, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: email,
+        password: password,
+        data: { nama_jabatan: perangkat }
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.msg || data.error_description || "Gagal mendaftarkan akun.");
+
+    msgEl.style.color = "#34d399";
+    msgEl.innerHTML = "✅ Akun untuk <b>" + perangkat + "</b> (" + email + ") berhasil dibuat! Perangkat tersebut sekarang sudah bisa login.";
+    document.getElementById("reg-email").value = "";
+    document.getElementById("reg-pass").value = "";
+  } catch (e) {
+    msgEl.style.color = "#fca5a5";
+    msgEl.innerText = "❌ Gagal: " + e.message;
+  } finally {
+    btn.innerText = "Daftarkan Akun Perangkat";
+    btn.disabled = false;
+  }
 }
 
 async function masukDesa() {
