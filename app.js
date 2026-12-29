@@ -271,12 +271,12 @@ document.getElementById("hal-admin").innerHTML = `
     </div>
 
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:15px;border-bottom:1px solid #334155;padding-bottom:10px;">
-      <button onclick="subTab('surat')" style="padding:7px 10px;border:none;border-radius:6px;background:#0284c7;color:#fff;font-size:12px;cursor:pointer;">Pelayanan Surat</button>
-      <button onclick="subTab('input-kinerja')" style="padding:7px 10px;border:none;border-radius:6px;background:#334155;color:#fff;font-size:12px;cursor:pointer;">Input Kinerja Harian</button>
-      <button id="btn-rekap-bos" onclick="subTab('rekap-kinerja')" style="display:none;padding:7px 10px;border:none;border-radius:6px;background:#d97706;color:#fff;font-size:12px;cursor:pointer;">Rekap Kinerja (Kades/Admin)</button>
-      <button id="btn-info-bos" onclick="subTab('posting-info')" style="display:none;padding:7px 10px;border:none;border-radius:6px;background:#059669;color:#fff;font-size:12px;cursor:pointer;">Posting Info Desa</button>
-            <button id="btn-daftar-bos" onclick="subTab('daftar-akun')" style="display:none;padding:7px 10px;border:none;border-radius:6px;background:#7c3aed;color:#fff;font-size:12px;cursor:pointer;">+ Buat Akun Perangkat</button>
-    </div>
+  <button onclick="subTab('surat')" ...>Pelayanan Surat</button>
+  <button onclick="subTab('input-kinerja')" ...>Input Kinerja Harian</button>
+  <button id="btn-rekap-bos" ...>Rekap Kinerja (Kades/Admin)</button>
+  <button id="btn-info-bos" ...>Posting Info Desa</button>
+  <button id="btn-daftar-bos" ...>+ Buat Akun Perangkat</button>
+</div>
 
         <div id="sub-surat">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
@@ -373,17 +373,16 @@ document.getElementById("hal-admin").innerHTML = `
 `;
 
 let cacheKinerja = [];
-
 function cekSesi() {
   if (sesi !== "") {
     document.getElementById("box-login").style.display = "none";
     document.getElementById("box-dasbor").style.display = "block";
     document.getElementById("label-akun").innerText = akun;
     const isBos = BOS_DESA.includes(akun.toLowerCase());
-    document.getElementById("btn-rekap-bos").style.display = isBos ? "inline-block" : "none";
-    document.getElementById("btn-info-bos").style.display = isBos ? "inline-block" : "none";
-    document.getElementById("btn-daftar-bos").style.display = isBos ? "inline-block" : "none";
-    muatSuratAdmin();
+    document.getElementById("btn-sub-rekap-kinerja").style.display = isBos ? "inline-block" : "none";
+    document.getElementById("btn-sub-posting-info").style.display = isBos ? "inline-block" : "none";
+    document.getElementById("btn-sub-daftar-akun").style.display = isBos ? "inline-block" : "none";
+    subTab("surat"); // Otomatis buka tab Pelayanan Surat & tutup sisa tab admin sebelumnya
   } else {
     document.getElementById("box-login").style.display = "block";
     document.getElementById("box-dasbor").style.display = "none";
@@ -391,95 +390,38 @@ function cekSesi() {
 }
 
 function subTab(nama) {
-  ["surat","input-kinerja","rekap-kinerja","posting-info","daftar-akun"].forEach(id => {
+  const semuaSub = ["surat", "input-kinerja", "rekap-kinerja", "posting-info", "daftar-akun"];
+  const warnaAktif = {
+    "surat": "#0284c7",
+    "input-kinerja": "#0284c7",
+    "rekap-kinerja": "#d97706",
+    "posting-info": "#059669",
+    "daftar-akun": "#7c3aed"
+  };
+
+  semuaSub.forEach(id => {
+    const aktif = (id === nama);
     const el = document.getElementById("sub-" + id);
-    if (el) el.style.display = (id === nama) ? "block" : "none";
+    if (el) el.style.display = aktif ? "block" : "none";
+
+    const btn = document.getElementById("btn-sub-" + id);
+    if (btn) {
+      btn.style.background = aktif ? warnaAktif[id] : "#334155";
+      btn.style.fontWeight = aktif ? "bold" : "normal";
+    }
   });
+
   if (nama === "surat") muatSuratAdmin();
   if (nama === "rekap-kinerja") muatRekapKinerja();
 }
 
-async function daftarAkunBaru() {
-  const perangkat = document.getElementById("reg-nama").value;
-  const email = document.getElementById("reg-email").value.trim().toLowerCase();
-  const password = document.getElementById("reg-pass").value;
-  const msgEl = document.getElementById("msg-daftar");
-  const btn = document.getElementById("btn-simpan-akun");
-
-  if (!email || password.length < 6) {
-    msgEl.style.color = "#fca5a5";
-    msgEl.innerText = "Isi email dengan benar dan pastikan password minimal 6 karakter!";
-    return;
-  }
-
-  btn.innerText = "Mendaftarkan...";
-  btn.disabled = true;
-  msgEl.innerText = "";
-
-  try {
-    const res = await fetch(URL_DB + "/auth/v1/signup", {
-      method: "POST",
-      headers: { apikey: KUNCI_DB, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: email,
-        password: password,
-        data: { nama_jabatan: perangkat }
-      })
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.msg || data.error_description || "Gagal mendaftarkan akun.");
-
-    msgEl.style.color = "#34d399";
-    msgEl.innerHTML = "✅ Akun untuk <b>" + perangkat + "</b> (" + email + ") berhasil dibuat! Perangkat tersebut sekarang sudah bisa login.";
-    document.getElementById("reg-email").value = "";
-    document.getElementById("reg-pass").value = "";
-  } catch (e) {
-    msgEl.style.color = "#fca5a5";
-    msgEl.innerText = "❌ Gagal: " + e.message;
-  } finally {
-    btn.innerText = "Daftarkan Akun Perangkat";
-    btn.disabled = false;
-  }
-}
-
-async function masukDesa() {
-  const email = document.getElementById("adm-email").value.trim().toLowerCase();
-  const password = document.getElementById("adm-pass").value;
-  const errEl = document.getElementById("err-login");
-  errEl.innerText = "";
-  try {
-    const res = await fetch(URL_DB + "/auth/v1/token?grant_type=password", {
-      method: "POST",
-      headers: { apikey: KUNCI_DB, "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password })
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error_description || data.msg || "Email atau password salah!");
-    sesi = data.access_token; akun = email;
-    localStorage.setItem("sesi_desa", sesi); localStorage.setItem("akun_desa", akun);
-    cekSesi();
-  } catch (e) { errEl.innerText = "Gagal Login: " + e.message; }
-}
-
 function keluarDesa() {
-  sesi = ""; akun = "";
-  localStorage.removeItem("sesi_desa"); localStorage.removeItem("akun_desa");
+  sesi = "";
+  akun = "";
+  localStorage.removeItem("sesi_desa");
+  localStorage.removeItem("akun_desa");
+  subTab("surat"); // Reset layar ke Pelayanan Surat sebelum keluar
   cekSesi();
-}
-let jumlahSuratSebelumnya = null;
-let intervalCekSurat = null;
-
-// Fungsi bunyi notifikasi ringan tanpa file audio tambahan
-function bunyiNotif() {
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(880, ctx.currentTime);
-    osc.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.25);
-  } catch (e) {}
 }
 
 function formatTanggalIndo(isoString) {
