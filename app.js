@@ -1,16 +1,27 @@
+<style>
+  html, body {
+    margin: 0 !important;
+    padding: 15px !important;
+    min-height: 100vh !important;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: #f8fafc;
+    background-image: 
+      linear-gradient(rgba(10, 18, 28, 0.35), rgba(10, 18, 28, 0.50)),
+      url('bg-desa.png') !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed !important;
+  }
 
-
-
-// Gaya Visual & Background Foto Kantor Kepala Desa Sukorejo
-const gayaVisual = document.createElement("style");
-gayaVisual.innerHTML = `
-  ... (isi kode yang Anda sorot tadi) ...
-`;
-document.head.appendChild(gayaVisual);
-
-const ID_PROYEK = "ibzspieotmfsazuxidhw";
-const URL_DB = "https://" + ID_PROYEK + ".supabase.co";
-...
+  #app > div {
+    background: rgba(15, 23, 42, 0.78) !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(250, 204, 21, 0.45) !important;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  }
+</style>
 const ID_PROYEK = "ibzspieotmfsazuxidhw";
 const URL_DB = "https://" + ID_PROYEK + ".supabase.co";
 const KUNCI_DB = "sb_publishable_qetnHINdM_ygJ_s0KJWrZw_EgJX_ZBU";
