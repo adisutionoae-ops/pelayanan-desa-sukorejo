@@ -1,3 +1,34 @@
+
+
+
+// Tambahan Gaya Visual & Background Khas Desa Sukorejo (Hijau & Kuning Emas)
+const gayaVisual = document.createElement("style");
+gayaVisual.innerHTML = `
+  body {
+    margin: 0;
+    padding: 15px;
+    min-height: 100vh;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: #f8fafc;
+    /* Latar hijau hutan gelap elegan dengan pendaran cahaya hijau segar & kuning keemasan */
+    background-color: #051811;
+    background-image: 
+      radial-gradient(circle at 12% 12%, rgba(16, 185, 129, 0.30) 0%, transparent 48%),
+      radial-gradient(circle at 88% 85%, rgba(250, 204, 21, 0.24) 0%, transparent 48%),
+      linear-gradient(135deg, #06281e 0%, #03110c 100%);
+    background-attachment: fixed;
+  }
+
+  /* Efek kaca transparan dengan bingkai aksen kuning keemasan lembut */
+  #app > div {
+    background: rgba(15, 38, 30, 0.80) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(250, 204, 21, 0.35) !important;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+  }
+`;
+document.head.appendChild(gayaVisual);
 const ID_PROYEK = "ibzspieotmfsazuxidhw";
 const URL_DB = "https://" + ID_PROYEK + ".supabase.co";
 const KUNCI_DB = "sb_publishable_qetnHINdM_ygJ_s0KJWrZw_EgJX_ZBU";
