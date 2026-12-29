@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.pelayanan_desa_sukorejo.twa",
+        "sha256_cert_fingerprints": ["AC:73:C9:A2:17:08:84:3A:79:42:F7:EF:08:C2:0B:7B:B0:E4:61:46:6F:E7:CA:55:6D:7F:16:6D:41:DA:BE:70"]
+      }
+    }]
