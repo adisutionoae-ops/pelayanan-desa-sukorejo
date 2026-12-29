@@ -44,6 +44,19 @@
     #app > div div[style*="background:#0f172a"] {
       background: rgba(15, 23, 42, 0.85) !important;
     }
+        /* Memperbesar logo Kabupaten Madiun dan Desa Sukorejo di header */
+    #app img[src*="logo-"] {
+      width: 90px !important;
+      height: 90px !important;
+    }
+
+    /* Penyesuaian otomatis di layar HP kecil agar judul tetap muat */
+    @media (max-width: 600px) {
+      #app img[src*="logo-"] {
+        width: 72px !important;
+        height: 72px !important;
+      }
+    }
   </style>
 </head>
 <body>
