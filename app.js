@@ -272,14 +272,23 @@ document.getElementById("hal-admin").innerHTML = `
       <button id="btn-info-bos" onclick="subTab('posting-info')" style="display:none;padding:7px 10px;border:none;border-radius:6px;background:#059669;color:#fff;font-size:12px;cursor:pointer;">Posting Info Desa</button>
     </div>
 
-    <div id="sub-surat">
-      <button onclick="unduhExcelSurat()" style="margin-bottom:10px;padding:8px 12px;background:#10b981;color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer;">Download Register Surat (.CSV)</button>
-      <div style="overflow-x:auto;">
-        <table style="width:100%;border-collapse:collapse;font-size:12px;">
-          <thead><tr style="background:#0f172a;color:#38bdf8;"><th style="padding:8px;">Tiket</th><th style="padding:8px;">Pemohon</th><th style="padding:8px;">Surat</th><th style="padding:8px;">Status</th><th style="padding:8px;">Aksi</th></tr></thead>
-          <tbody id="tbody-surat"></tbody>
-        </table>
+        <div id="sub-surat">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <button onclick="unduhExcelSurat()" style="padding:8px 12px;background:#10b981;color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer;">Download Register Surat (.CSV)</button>
+        <span id="status-realtime" style="font-size:11px;color:#38bdf8;">● Pemantauan Surat Aktif (Auto-Refresh 15 dtk)</span>
       </div>
+
+      <!-- Banner Notifikasi Surat Baru -->
+      <div id="notif-surat-baru" style="display:none;background:#b45309;color:#fff;padding:12px;border-radius:8px;margin-bottom:14px;font-size:13px;font-weight:bold;border:1px solid #f59e0b;justify-content:space-between;align-items:center;">
+        <span>🔔 ADA PERMOHONAN SURAT BARU MASUK!</span>
+        <button onclick="this.parentElement.style.display='none'" style="background:#fff;color:#b45309;border:none;padding:4px 8px;border-radius:4px;font-weight:bold;cursor:pointer;font-size:11px;">Tutup</button>
+      </div>
+
+      <!-- 4 Wadah Status Terpisah -->
+      <div id="wadah-menunggu" style="margin-bottom:18px;"></div>
+      <div id="wadah-proses" style="margin-bottom:18px;"></div>
+      <div id="wadah-siap" style="margin-bottom:18px;"></div>
+      <div id="wadah-diambil" style="margin-bottom:10px;"></div>
     </div>
 
     <div id="sub-input-kinerja" style="display:none;">
@@ -379,9 +388,29 @@ function keluarDesa() {
   localStorage.removeItem("sesi_desa"); localStorage.removeItem("akun_desa");
   cekSesi();
 }
+let jumlahSuratSebelumnya = null;
+let intervalCekSurat = null;
 
-async function muatSuratAdmin() {
-  const tbody = document.getElementById("tbody-surat");
+// Fungsi bunyi notifikasi ringan tanpa file audio tambahan
+function bunyiNotif() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    osc.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.25);
+  } catch (e) {}
+}
+
+function formatTanggalIndo(isoString) {
+  if (!isoString) return "Tanggal Tidak Tercatat";
+  const d = new Date(isoString);
+  return d.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+}
+
+async function muatSuratAdmin(isAutoCheck = false) {
   try {
     const res = await fetch(URL_DB + "/rest/v1/permohonan_surat?select=*&order=id.desc", {
       headers: { apikey: KUNCI_DB, Authorization: "Bearer " + sesi }
@@ -389,34 +418,124 @@ async function muatSuratAdmin() {
     if (res.status === 401) { keluarDesa(); return; }
     const data = await res.json();
     if (!Array.isArray(data)) return;
+
+    // Cek jika ada permohonan baru masuk
+    if (jumlahSuratSebelumnya !== null && data.length > jumlahSuratSebelumnya) {
+      document.getElementById("notif-surat-baru").style.display = "flex";
+      bunyiNotif();
+    }
+    jumlahSuratSebelumnya = data.length;
     cacheSurat = data;
-    tbody.innerHTML = data.map(s => {
-      const wa = (s.no_wa || "").replace(/^0/, "62").replace(/[^0-9]/g, "");
-      const teks = encodeURIComponent("Halo " + s.nama_warga + ", status permohonan " + s.jenis_surat + " (Tiket: " + s.kode_tiket + ") saat ini: " + s.status + ". - Pemdes Sukorejo");
-      return `<tr>
-        <td style="padding:7px;border-bottom:1px solid #334155;"><b>${s.kode_tiket}</b><br><small>${s.dusun_rt}</small></td>
-        <td style="padding:7px;border-bottom:1px solid #334155;">${s.nama_warga}<br><small>${s.nik}</small></td>
-        <td style="padding:7px;border-bottom:1px solid #334155;">${s.jenis_surat}<br><small>${s.keperluan}</small></td>
-        <td style="padding:7px;border-bottom:1px solid #334155;">
-          <select onchange="gantiStatus(${s.id}, this.value)" style="padding:4px;font-size:11px;">
-            <option ${s.status==="Menunggu Verifikasi"?"selected":""}>Menunggu Verifikasi</option>
-            <option ${s.status==="Sedang Diproses"?"selected":""}>Sedang Diproses</option>
-            <option ${s.status==="Selesai & Siap Diambil"?"selected":""}>Selesai & Siap Diambil</option>
-          </select>
-        </td>
-        <td style="padding:7px;border-bottom:1px solid #334155;">
-          <a href="https://wa.me{wa}?text=${teks}" target="_blank" style="background:#10b981;color:#fff;padding:4px 7px;border-radius:4px;text-decoration:none;font-size:11px;">WA</a>
-          <button onclick="cetakSuratResmi(${s.id})" style="background:#0284c7;color:#fff;border:none;padding:4px 7px;border-radius:4px;cursor:pointer;font-size:11px;">Cetak</button>
-        </td>
-      </tr>`;
-    }).join("");
+
+    // Pisahkan ke 4 wadah status
+    const listMenunggu = data.filter(s => s.status === "Menunggu Verifikasi");
+    const listProses = data.filter(s => s.status === "Sedang Diproses");
+    const listSiap = data.filter(s => s.status === "Selesai & Siap Diambil");
+    const listDiambil = data.filter(s => s.status === "Sudah Diambil");
+
+    renderWadahStatus("wadah-menunggu", "⏳ 1. Menunggu Verifikasi", "#f59e0b", listMenunggu);
+    renderWadahStatus("wadah-proses", "⚙️ 2. Sedang Diproses", "#38bdf8", listProses);
+    renderWadahStatus("wadah-siap", "✅ 3. Selesai & Siap Diambil", "#10b981", listSiap);
+    renderWadahStatus("wadah-diambil", "📁 4. Sudah Diambil Warga", "#94a3b8", listDiambil, true);
+
+    // Jalankan pemantauan otomatis tiap 15 detik jika belum berjalan
+    if (!intervalCekSurat) {
+      intervalCekSurat = setInterval(() => {
+        if (sesi !== "" && document.getElementById("hal-admin").style.display === "block") {
+          muatSuratAdmin(true);
+        }
+      }, 15000);
+    }
   } catch (e) {}
 }
+
+function renderWadahStatus(idElemen, judulWadah, warnaHeader, daftarSurat, tampilTglAmbil = false) {
+  const wadah = document.getElementById(idElemen);
+  if (!wadah) return;
+
+  // Kelompokkan surat berdasarkan tanggal masuk (per hari)
+  const grupTanggal = {};
+  daftarSurat.forEach(s => {
+    const tglKunci = formatTanggalIndo(s.created_at);
+    if (!grupTanggal[tglKunci]) grupTanggal[tglKunci] = [];
+    grupTanggal[tglKunci].push(s);
+  });
+
+  let isiHTML = `
+    <div style="background:#0f172a;border:1px solid #334155;border-radius:10px;overflow:hidden;">
+      <div style="background:#1e293b;padding:10px 14px;border-bottom:2px solid ${warnaHeader};display:flex;justify-content:space-between;align-items:center;">
+        <b style="color:${warnaHeader};font-size:13px;">${judulWadah}</b>
+        <span style="background:${warnaHeader};color:#0f172a;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:bold;">${daftarSurat.length} Surat</span>
+      </div>
+      <div style="padding:10px;">
+  `;
+
+  if (daftarSurat.length === 0) {
+    isiHTML += `<p style="margin:6px 0;font-size:12px;color:#64748b;text-align:center;">Tidak ada data pada kategori ini.</p>`;
+  } else {
+    for (const [tanggal, items] of Object.entries(grupTanggal)) {
+      isiHTML += `
+        <div style="background:#1e293b;color:#cbd5e1;padding:5px 10px;border-radius:6px;font-size:11px;font-weight:bold;margin:8px 0 6px;">
+          📅 Masuk: ${tanggal} (${items.length} permohonan)
+        </div>
+        <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px;">
+            <thead>
+              <tr style="background:#0f172a;color:#94a3b8;text-align:left;">
+                <th style="padding:6px;">Tiket</th>
+                <th style="padding:6px;">Pemohon</th>
+                <th style="padding:6px;">Surat & Keperluan</th>
+                ${tampilTglAmbil ? '<th style="padding:6px;">Tgl Diambil</th>' : ''}
+                <th style="padding:6px;">Status & Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+      `;
+
+      items.forEach(s => {
+        const wa = (s.no_wa || "").replace(/^0/, "62").replace(/[^0-9]/g, "");
+        const teks = encodeURIComponent("Halo " + s.nama_warga + ", status permohonan " + s.jenis_surat + " (Tiket: " + s.kode_tiket + ") saat ini: " + s.status + ". - Pemdes Sukorejo");
+        isiHTML += `
+          <tr>
+            <td style="padding:6px;border-bottom:1px solid #334155;"><b>${s.kode_tiket}</b><br><small style="color:#94a3b8;">${s.dusun_rt}</small></td>
+            <td style="padding:6px;border-bottom:1px solid #334155;">${s.nama_warga}<br><small style="color:#94a3b8;">${s.nik}</small></td>
+            <td style="padding:6px;border-bottom:1px solid #334155;"><b>${s.jenis_surat}</b><br><small style="color:#cbd5e1;">${s.keperluan}</small></td>
+            ${tampilTglAmbil ? `<td style="padding:6px;border-bottom:1px solid #334155;color:#34d399;font-weight:bold;">${s.tanggal_ambil || "-"}</td>` : ''}
+            <td style="padding:6px;border-bottom:1px solid #334155;">
+              <select onchange="gantiStatus(${s.id}, this.value)" style="padding:4px;font-size:11px;border-radius:4px;margin-bottom:4px;width:100%;">
+                <option ${s.status==="Menunggu Verifikasi"?"selected":""}>Menunggu Verifikasi</option>
+                <option ${s.status==="Sedang Diproses"?"selected":""}>Sedang Diproses</option>
+                <option ${s.status==="Selesai & Siap Diambil"?"selected":""}>Selesai & Siap Diambil</option>
+                <option ${s.status==="Sudah Diambil"?"selected":""}>Sudah Diambil</option>
+              </select><br>
+              <a href="https://wa.me{wa}?text=${teks}" target="_blank" style="background:#10b981;color:#fff;padding:3px 7px;border-radius:4px;text-decoration:none;font-size:11px;display:inline-block;">WA</a>
+              <button onclick="cetakSuratResmi(${s.id})" style="background:#0284c7;color:#fff;border:none;padding:3px 7px;border-radius:4px;cursor:pointer;font-size:11px;">Cetak</button>
+            </td>
+          </tr>
+        `;
+      });
+
+      isiHTML += `</tbody></table></div>`;
+    }
+  }
+
+  isiHTML += `</div></div>`;
+  wadah.innerHTML = isiHTML;
+}
+
 async function gantiStatus(id, status) {
+  const payload = { status };
+  // Jika diubah menjadi Sudah Diambil, otomatis isi tanggal hari ini
+  if (status === "Sudah Diambil") {
+    payload.tanggal_ambil = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+  } else {
+    payload.tanggal_ambil = null;
+  }
+
   await fetch(URL_DB + "/rest/v1/permohonan_surat?id=eq." + id, {
     method: "PATCH",
     headers: { apikey: KUNCI_DB, Authorization: "Bearer " + sesi, "Content-Type": "application/json" },
-    body: JSON.stringify({ status })
+    body: JSON.stringify(payload)
   });
   muatSuratAdmin();
 }
@@ -507,9 +626,10 @@ async function postingPengumuman() {
 
 function unduhExcelSurat() {
   if (!cacheSurat.length) return;
-  let csv = "No;Tiket;Nama;NIK;Dusun/RT;WA;Jenis Surat;Keperluan;Status\n";
+  let csv = "No;Tiket;Tgl Masuk;Nama;NIK;Dusun/RT;WA;Jenis Surat;Keperluan;Status;Tgl Diambil\n";
   cacheSurat.forEach((s, i) => {
-    csv += (i + 1) + ";" + s.kode_tiket + ';"' + s.nama_warga + '";\'' + s.nik + ';"' + s.dusun_rt + '";\'' + s.no_wa + ';"' + s.jenis_surat + '";"' + s.keperluan + '";' + s.status + "\n";
+    const tglMasuk = formatTanggalIndo(s.created_at);
+    csv += (i + 1) + ";" + s.kode_tiket + ';"' + tglMasuk + '";"' + s.nama_warga + '";\'' + s.nik + ';"' + s.dusun_rt + '";\'' + s.no_wa + ';"' + s.jenis_surat + '";"' + s.keperluan + '";' + s.status + ';"' + (s.tanggal_ambil || "-") + '"\n';
   });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
