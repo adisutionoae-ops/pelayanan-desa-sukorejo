@@ -12,12 +12,12 @@ document.getElementById("app").innerHTML = `
     <div><h2 style="margin:0;color:#38bdf8;font-size:18px;">PEMERINTAH DESA SUKOREJO</h2><p style="margin:4px 0 0;font-size:12px;color:#94a3b8;">Kec. Saradan, Kab. Madiun, Jawa Timur (63155)</p></div>
     <img src="logo-sukorejo.png" style="width:65px;height:65px;object-fit:contain;">
   </div>
-  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:15px 0;">
-    <button onclick="tab('profil')" style="padding:8px 12px;border:none;border-radius:8px;background:#0284c7;color:#fff;font-weight:bold;cursor:pointer;">1. Profil Desa</button>
-    <button onclick="tab('info')" style="padding:8px 12px;border:none;border-radius:8px;background:#334155;color:#fff;cursor:pointer;">2. Info Desa</button>
-    <button onclick="tab('surat')" style="padding:8px 12px;border:none;border-radius:8px;background:#334155;color:#fff;cursor:pointer;">3. Ajukan Surat</button>
-    <button onclick="tab('status')" style="padding:8px 12px;border:none;border-radius:8px;background:#334155;color:#fff;cursor:pointer;">4. Cek Status</button>
-    <button onclick="tab('admin')" style="padding:8px 12px;border:none;border-radius:8px;background:#334155;color:#fff;cursor:pointer;">5. Perangkat Desa</button>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:15px 0;">
+    <button id="btn-tab-profil" onclick="tab('profil')" style="padding:8px 12px;border:none;border-radius:8px;background:#0284c7;color:#fff;font-weight:bold;cursor:pointer;">1. Profil Desa</button>
+    <button id="btn-tab-info" onclick="tab('info')" style="padding:8px 12px;border:none;border-radius:8px;background:#334155;color:#fff;cursor:pointer;">2. Info Desa</button>
+    <button id="btn-tab-surat" onclick="tab('surat')" style="padding:8px 12px;border:none;border-radius:8px;background:#334155;color:#fff;cursor:pointer;">3. Ajukan Surat</button>
+    <button id="btn-tab-status" onclick="tab('status')" style="padding:8px 12px;border:none;border-radius:8px;background:#334155;color:#fff;cursor:pointer;">4. Cek Status</button>
+    <button id="btn-tab-admin" onclick="tab('admin')" style="padding:8px 12px;border:none;border-radius:8px;background:#334155;color:#fff;cursor:pointer;">5. Perangkat Desa</button>
   </div>
   <div id="hal-profil"></div>
   <div id="hal-info" style="display:none;"></div>
@@ -28,7 +28,13 @@ document.getElementById("app").innerHTML = `
 
 function tab(nama) {
   ["profil","info","surat","status","admin"].forEach(id => {
-    document.getElementById("hal-" + id).style.display = (id === nama) ? "block" : "none";
+    const aktif = (id === nama);
+    document.getElementById("hal-" + id).style.display = aktif ? "block" : "none";
+    const btn = document.getElementById("btn-tab-" + id);
+    if (btn) {
+      btn.style.background = aktif ? "#0284c7" : "#334155";
+      btn.style.fontWeight = aktif ? "bold" : "normal";
+    }
   });
   if (nama === "info") muatInfo();
   if (nama === "admin") cekSesi();
