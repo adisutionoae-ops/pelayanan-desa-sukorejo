@@ -508,7 +508,7 @@ function renderWadahStatus(idElemen, judulWadah, warnaHeader, daftarSurat, tampi
                 <option ${s.status==="Selesai & Siap Diambil"?"selected":""}>Selesai & Siap Diambil</option>
                 <option ${s.status==="Sudah Diambil"?"selected":""}>Sudah Diambil</option>
               </select><br>
-              <a href="https://wa.me{wa}?text=${teks}" target="_blank" style="background:#10b981;color:#fff;padding:3px 7px;border-radius:4px;text-decoration:none;font-size:11px;display:inline-block;">WA</a>
+              <a href="https://wa.me${wa}?text=${teks}" target="_blank" style="background:#10b981;color:#fff;padding:3px 7px;border-radius:4px;text-decoration:none;font-size:11px;display:inline-block;">WA</a>
               <button onclick="cetakSuratResmi(${s.id})" style="background:#0284c7;color:#fff;border:none;padding:3px 7px;border-radius:4px;cursor:pointer;font-size:11px;">Cetak</button>
             </td>
           </tr>
