@@ -270,6 +270,7 @@ document.getElementById("hal-admin").innerHTML = `
       <button onclick="subTab('input-kinerja')" style="padding:7px 10px;border:none;border-radius:6px;background:#334155;color:#fff;font-size:12px;cursor:pointer;">Input Kinerja Harian</button>
       <button id="btn-rekap-bos" onclick="subTab('rekap-kinerja')" style="display:none;padding:7px 10px;border:none;border-radius:6px;background:#d97706;color:#fff;font-size:12px;cursor:pointer;">Rekap Kinerja (Kades/Admin)</button>
       <button id="btn-info-bos" onclick="subTab('posting-info')" style="display:none;padding:7px 10px;border:none;border-radius:6px;background:#059669;color:#fff;font-size:12px;cursor:pointer;">Posting Info Desa</button>
+      <button id="btn-daftar-bos" onclick="subTab('daftar-akun')" style="display:none;padding:7px 10px;border:none;border-radius:6px;background:#7c3aed;color:#fff;font-size:12px;cursor:pointer;">+ Buat Akun Perangkat</button>
     </div>
 
         <div id="sub-surat">
