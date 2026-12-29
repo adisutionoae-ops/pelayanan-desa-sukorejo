@@ -9,7 +9,12 @@ document.getElementById("app").innerHTML = `
 <div style="max-width:750px;margin:auto;background:#1e293b;padding:20px;border-radius:14px;border:1px solid #334155;">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:center;border-bottom:1px solid #334155;padding-bottom:15px;">
     <img src="logo-madiun.png" style="width:65px;height:65px;object-fit:contain;">
-    <div><h2 style="margin:0;color:#38bdf8;font-size:18px;">PEMERINTAH DESA SUKOREJO</h2><p style="margin:4px 0 0;font-size:12px;color:#94a3b8;">Kec. Saradan, Kab. Madiun, Jawa Timur (63155)</p></div>
+        <div style="line-height:1.3;">
+      <div style="font-size:13px;font-weight:bold;color:#e2e8f0;letter-spacing:1px;">PEMERINTAH KABUPATEN MADIUN</div>
+      <div style="font-size:14px;font-weight:bold;color:#cbd5e1;letter-spacing:1px;">KECAMATAN SARADAN</div>
+      <h2 style="margin:2px 0;color:#38bdf8;font-size:21px;letter-spacing:1.5px;">DESA SUKOREJO</h2>
+      <p style="margin:3px 0 0;font-size:11.5px;color:#facc15;font-style:italic;">Jl. Perguruan Ilmu Sejati No. 01, Sukorejo, Saradan, Madiun (63155)</p>
+    </div>
     <img src="logo-sukorejo.png" style="width:65px;height:65px;object-fit:contain;">
   </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin:15px 0;">
